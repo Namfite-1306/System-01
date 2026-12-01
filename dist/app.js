@@ -6,6 +6,7 @@ import { bindGraph } from './graph.js';
 import { esc, matchesSearch, wordCount, markdownPreview } from './ui-utils.js';
 import { createApi } from './api.js';
 import { accessToken } from './auth-client.js';
+import { personalizedPage, bindPersonalized } from './personalized.js';
 const confirm = (message) => window.confirm(translateUI(message));
 const prompt = (message, value) => window.prompt(translateUI(message), value);
 const $ = (s) => document.querySelector(s);
@@ -19,6 +20,7 @@ const date = (s) =>
       })
     : 'Chưa rõ ngày';
 const labels = {
+  news: 'Bản tin của bạn',
   events: 'Bàn tin tức',
   timeline: 'Dòng sự kiện',
   graph: 'Bản đồ liên kết',
@@ -30,7 +32,7 @@ const labels = {
 };
 let state = { events: [], sources: [], cases: [], analyses: [], jobs: [], profile: {} },
   health = {},
-  page = location.hash.slice(1) || 'events',
+  page = location.hash.slice(1) || 'news',
   topic = 'Tất cả',
   query = '',
   showDemo = false,
@@ -81,14 +83,15 @@ const timestamp = (s) =>
     : 'Chưa cập nhật';
 let token = sessionStorage.getItem('studio-token') || '';
 const api = createApi({
-  getToken: () => document.documentElement.dataset.userId ? accessToken() : token,
+  getToken: () => (document.documentElement.dataset.userId ? accessToken() : token),
   setToken: (value) => {
     token = value;
     sessionStorage.setItem('studio-token', value);
   },
-  requestToken: () => document.documentElement.dataset.userId
-    ? accessToken(true)
-    : prompt('Nhập STUDIO_API_TOKEN để kết nối (chỉ lưu trong phiên này):'),
+  requestToken: () =>
+    document.documentElement.dataset.userId
+      ? accessToken(true)
+      : prompt('Nhập STUDIO_API_TOKEN để kết nối (chỉ lưu trong phiên này):'),
 });
 initTranslation(api);
 initUILanguage();
@@ -99,12 +102,16 @@ function toast(text, bad = false) {
   toastTimer = setTimeout(() => ($('#toast').className = ''), 6000);
 }
 async function refresh() {
-  const [s, h] = await Promise.all([api('/state'), api('/health')]);
+  const [s, h] = await Promise.all([
+    page === 'news' ? Promise.resolve(state) : api('/state'),
+    api('/health'),
+  ]);
   state = s;
   health = h;
   $('#connection').textContent =
     h.database === 'sqlite' ? 'SQLite · Đã kết nối' : 'Supabase · Đã kết nối';
   $('#event-count').textContent = state.events.length;
+  $('#event-count').hidden = page === 'news';
   $('#case-count').textContent = state.cases.length;
 }
 function filtered() {
@@ -450,21 +457,23 @@ async function render() {
     else b.removeAttribute('aria-current');
   });
   const html =
-    page === 'events'
-      ? eventsPage()
-      : page === 'timeline'
-        ? timelinePage()
-        : page === 'graph'
-          ? await graphPage()
-          : page === 'ecosystems'
-            ? ecosystemView(state, eventCard)
-            : page === 'cases'
-              ? casesPage()
-              : page === 'analyses'
-                ? analysesPage()
-                : page === 'portfolio'
-                  ? portfolioPage()
-                  : settingsPage();
+    page === 'news'
+      ? await personalizedPage(api)
+      : page === 'events'
+        ? eventsPage()
+        : page === 'timeline'
+          ? timelinePage()
+          : page === 'graph'
+            ? await graphPage()
+            : page === 'ecosystems'
+              ? ecosystemView(state, eventCard)
+              : page === 'cases'
+                ? casesPage()
+                : page === 'analyses'
+                  ? analysesPage()
+                  : page === 'portfolio'
+                    ? portfolioPage()
+                    : settingsPage();
   if (version !== renderVersion) return;
   $('#main').innerHTML = html;
   bind();
@@ -475,7 +484,9 @@ async function navigate(next, { detail = false } = {}) {
   dirty = false;
   if (!detail && next === 'cases') selectedCase = '';
   if (!detail && next === 'analyses') selectedAnalysis = '';
+  const loadLibrary = page === 'news' && next !== 'news';
   page = next;
+  if (loadLibrary) await refresh();
   location.hash = next;
   await render();
   window.scrollTo(0, 0);
@@ -607,6 +618,7 @@ async function download(path, name) {
   setTimeout(() => URL.revokeObjectURL(href), 30000);
 }
 function bind(root = document) {
+  bindPersonalized({ api, render, busy, waitJob, toast });
   bindEcosystems(root, {
     api,
     getState: () => state,
@@ -970,7 +982,7 @@ async function relationshipDialog() {
   };
 }
 window.addEventListener('hashchange', async () => {
-  const next = location.hash.slice(1) || 'events';
+  const next = location.hash.slice(1) || 'news';
   if (next === 'main' || next === page) return;
   if (!canLeave()) {
     location.hash = page;
@@ -978,6 +990,7 @@ window.addEventListener('hashchange', async () => {
   }
   dirty = false;
   page = next;
+  if (page !== 'news') await refresh();
   await render();
   window.scrollTo(0, 0);
 });
@@ -1006,8 +1019,10 @@ try {
 } catch (e) {
   $('#connection').textContent = 'Chưa kết nối';
   $('#main').innerHTML = empty(
-    'Chưa kết nối máy chủ local',
-    `Khởi động Research Studio bằng npm start, rồi mở http://127.0.0.1:4318.<br>${esc(e.message)}`,
+    document.documentElement.dataset.userId
+      ? 'Không tải được bản tin'
+      : 'Chưa kết nối máy chủ local',
+    esc(e.message),
     `<button class="btn primary" id="retry">Thử lại</button>`,
   );
   $('#retry').onclick = () => location.reload();

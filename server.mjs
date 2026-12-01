@@ -9,6 +9,9 @@ import { SOURCES, SEARCH_DAYS, validateLanguages, matchesSearch } from './lib/ne
 import { Translator } from './lib/translation.mjs';
 import { Ecosystems } from './lib/ecosystems.mjs';
 import { pdfBuffer } from './lib/pdf.mjs';
+import { NewsDatabase } from './lib/news-database.mjs';
+import { PersonalNews, receiveTelegram } from './lib/news-service.mjs';
+import { validTelegramWebhook } from './lib/telegram.mjs';
 const ROOT = dirname(fileURLToPath(import.meta.url));
 const esc = (s) =>
   String(s ?? '').replace(
@@ -50,6 +53,13 @@ export async function createServer(options = {}) {
   if (!options.skipInitialize) await studio.initialize();
   const ecosystems = new Ecosystems(store);
   const translator = new Translator();
+  const newsDb = options.newsDb || new NewsDatabase({ store });
+  const news = new PersonalNews({
+    studio,
+    db: newsDb,
+    adminDb: options.newsAdminDb === undefined ? newsDb : options.newsAdminDb,
+    env: options.newsEnv || process.env,
+  });
   const token = options.authenticated ? '' : process.env.STUDIO_API_TOKEN || '';
   const server = http.createServer(async (req, res) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');
@@ -63,18 +73,22 @@ export async function createServer(options = {}) {
       const url = new URL(req.url, 'http://localhost');
       const path = url.pathname;
       const method = req.method;
+      const telegramWebhook = path === '/api/telegram/webhook' && method === 'POST';
+      if (telegramWebhook && !validTelegramWebhook(req.headers, options.newsEnv || process.env))
+        throw error('Webhook không hợp lệ.', 401);
       // The private API rejects cross-origin browser calls; n8n uses server-to-server auth.
       const origin = req.headers.origin;
       const localHost = req.headers.host;
       if (
         !token &&
         !options.authenticated &&
+        !telegramWebhook &&
         !['localhost', '127.0.0.1', '[::1]'].includes(new URL(`http://${localHost}`).hostname)
       )
         throw error('Host không được phép', 403);
       if (origin && new URL(origin).host !== localHost) throw error('Origin không được phép', 403);
       if (path === '/api/config' && method === 'GET') return json({ auth: 'local' });
-      if (path.startsWith('/api/') && token) {
+      if (path.startsWith('/api/') && token && !telegramWebhook) {
         const given = (req.headers.authorization || '').replace(/^Bearer /, '');
         const x = Buffer.from(given),
           y = Buffer.from(token);
@@ -110,6 +124,27 @@ export async function createServer(options = {}) {
             ? 1440
             : Number(process.env.INGEST_INTERVAL_MINUTES || 0),
         });
+      if (telegramWebhook)
+        return json(
+          await receiveTelegram(body, {
+            db: options.newsAdminDb || newsDb,
+            telegram: news.telegram,
+          }),
+        );
+      if (path === '/api/news/preferences' && method === 'GET') return json(await news.status());
+      if (path === '/api/news/preferences' && method === 'PATCH')
+        return json(await news.save(body));
+      if (path === '/api/news/inbox' && method === 'GET') return json(await news.inbox());
+      if (path === '/api/news/refresh' && method === 'POST')
+        return json(await studio.job('personal-news', () => news.refresh()), 202);
+      if (path === '/api/news/send' && method === 'POST')
+        return json(await studio.job('telegram', () => news.sendNow()), 202);
+      const deliveryRetry = path.match(/^\/api\/news\/deliveries\/([a-f0-9]{64})\/retry$/);
+      if (deliveryRetry && method === 'POST')
+        return json(await news.retryDelivery(deliveryRetry[1], body.confirmed));
+      if (path === '/api/telegram/link' && method === 'POST') return json(await news.connect());
+      if (path === '/api/telegram/link' && method === 'DELETE')
+        return json(await news.disconnect());
       if (path === '/api/state' && method === 'GET') {
         const kinds = ['event', 'source', 'case', 'analysis', 'job', 'ecosystem'];
         const values = await Promise.all(kinds.map((k) => store.all(k)));
@@ -370,19 +405,19 @@ export async function createServer(options = {}) {
       );
     }
   });
-  return { server, store, studio };
+  return { server, store, studio, news };
 }
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const host = process.env.HOST || '127.0.0.1';
   if (!['127.0.0.1', 'localhost', '::1'].includes(host) && !process.env.STUDIO_API_TOKEN)
     throw new Error('Cấu hình STUDIO_API_TOKEN trước khi mở máy chủ ra mạng');
-  const { server, store, studio } = await createServer();
+  const { server, store, studio, news } = await createServer();
   const port = Number(process.env.PORT || 4318);
   server.listen(port, host, () => console.log(`Research Studio: http://${host}:${port}`));
   const minutes = Number(process.env.INGEST_INTERVAL_MINUTES || 0);
   const timer =
     minutes >= 15
-      ? setInterval(() => studio.ingest().catch((e) => console.error(e.message)), minutes * 60000)
+      ? setInterval(() => news.cycle().catch((e) => console.error(e.message)), minutes * 60000)
       : null;
   const stop = () => {
     if (timer) clearInterval(timer);

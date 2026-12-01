@@ -1,0 +1,276 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { Store } from '../lib/store.mjs';
+import { Studio } from '../lib/service.mjs';
+import { DEFAULT_NEWS, validatePreferences, rankNews } from '../lib/personalization.mjs';
+import { githubRepositories, Discovery } from '../lib/discovery.mjs';
+import { Telegram, BilingualNews, clipUtf8, messageHTML } from '../lib/telegram.mjs';
+import { NewsDatabase } from '../lib/news-database.mjs';
+import { PersonalNews, receiveTelegram } from '../lib/news-service.mjs';
+
+const fixtureTime = new Date().toISOString();
+const article = (id, overrides = {}) => ({
+  id,
+  url: `https://example.test/${id}`,
+  title: 'New AI agent tools',
+  summary: 'Open source tools for AI agents',
+  language: 'en',
+  topic: 'AI',
+  source_name: 'Example',
+  published_at: fixtureTime,
+  is_demo: false,
+  ...overrides,
+});
+test('Preferences distinguish users, all terms, exclusions, freshness and exact duplicate headlines', () => {
+  const items = [
+    article('ai'),
+    article('world', {
+      title: 'World update',
+      summary: 'International diplomacy and elections',
+      topic: 'Thế giới',
+    }),
+    article('old', { published_at: '2020-01-01' }),
+    article('future', { published_at: '2099-01-01' }),
+    article('demo', { is_demo: true }),
+    article('other-language', { language: 'fr' }),
+    article('duplicate'),
+  ];
+  const ai = rankNews(items, { ...DEFAULT_NEWS, topics: ['ai'], github_queries: [] });
+  assert.deepEqual(
+    ai.map((item) => item.id),
+    ['ai'],
+  );
+  const world = rankNews(items, { ...DEFAULT_NEWS, topics: ['world'], github_queries: [] });
+  assert.deepEqual(
+    world.map((item) => item.id),
+    ['world'],
+  );
+  assert.equal(
+    rankNews(items, { ...DEFAULT_NEWS, topics: ['ai'], excluded: ['agent tools'] }).length,
+    0,
+  );
+  assert.equal(
+    rankNews(
+      [article('custom', { title: 'Cloud revenue', summary: 'Energy investment', topic: 'other' })],
+      {
+        ...DEFAULT_NEWS,
+        topics: [],
+        github_queries: [],
+        queries: { en: ['cloud energy'], vi: [], zh: [] },
+      },
+    ).length,
+    1,
+  );
+  assert.throws(() => validatePreferences({ ...DEFAULT_NEWS, languages: ['de'] }));
+  assert.throws(() => validatePreferences({ ...DEFAULT_NEWS, daily_limit: 999 }));
+  assert.throws(() => validatePreferences({ ...DEFAULT_NEWS, topics: [], github_queries: [] }));
+});
+
+test('GitHub search fixes the API host, searches new public repos and reports partial results', async () => {
+  const result = await githubRepositories('agent tools', {
+    clock: Date.parse('2026-12-02T00:00:00Z'),
+    request: async (url) => {
+      assert.equal(url.hostname, 'api.github.com');
+      assert.match(url.searchParams.get('q'), /created:>=2026-11-02/);
+      assert.match(url.searchParams.get('q'), /is:public/);
+      return new Response(
+        JSON.stringify({
+          incomplete_results: true,
+          items: [
+            {
+              html_url: 'https://github.com/org/tools',
+              full_name: 'org/tools',
+              description: 'AI agent tools',
+              created_at: '2026-12-01T00:00:00Z',
+            },
+            { html_url: 'https://evil.test/repo', full_name: 'wrong' },
+          ],
+        }),
+      );
+    },
+  });
+  assert.equal(result.partial, true);
+  assert.equal(result.articles.length, 1);
+  assert.equal(result.articles[0].kind, 'repository');
+});
+
+test('Discovery rotates queries and imports items while one source fails', async () => {
+  const store = new Store({ path: ':memory:' });
+  const studio = new Studio(store);
+  try {
+    await studio.initialize();
+    const queries = [];
+    const discovery = new Discovery(studio, {
+      readRSS: async (source) => {
+        if (source.id === 'bbc-world') throw Error('test source offline');
+        return [article(source.id)];
+      },
+      search: async (query) => {
+        queries.push(query);
+        return [article('search-' + queries.length)];
+      },
+    });
+    const preferences = { ...DEFAULT_NEWS, languages: ['en'], github_queries: [] };
+    const first = await discovery.collect([preferences], { maxQueries: 1 });
+    const second = await discovery.collect([preferences], {
+      maxQueries: 1,
+      cursor: first.next_cursor,
+    });
+    assert.equal(queries.length, 2);
+    assert.notEqual(queries[0], queries[1]);
+    assert.ok(first.partial);
+    assert.ok(first.reports.some((report) => report.status === 'error'));
+    assert.ok((await store.all('article')).length > 0);
+    assert.ok(second.next_cursor > first.next_cursor);
+  } finally {
+    store.close();
+  }
+});
+
+test('Vietnamese-English preparation respects translation targets, byte limits and Telegram HTML escaping', async () => {
+  const calls = [];
+  const bilingual = new BilingualNews({
+    translator: {
+      translate: async (text, source, target) => {
+        assert.ok(Buffer.byteLength(text) <= 500);
+        calls.push([source, target]);
+        return { translation: `${target} ${text}` };
+      },
+    },
+  });
+  const item = article('zh', {
+    language: 'zh',
+    title: '智能体'.repeat(100),
+    summary: '人工智能'.repeat(100),
+  });
+  const output = await bilingual.prepare(item);
+  assert.deepEqual(calls, [
+    ['zh', 'vi'],
+    ['zh', 'vi'],
+    ['zh', 'en'],
+    ['zh', 'en'],
+  ]);
+  assert.ok(Buffer.byteLength(clipUtf8('界'.repeat(500))) <= 450);
+  const html = messageHTML(article('safe'), {
+    vi: { title: '<b>Unsafe</b>', summary: 'A & B' },
+    en: { title: 'English', summary: 'Text' },
+  });
+  assert.ok(html.includes('&lt;b&gt;Unsafe&lt;/b&gt;'));
+  assert.ok(html.includes('VI ·'));
+  assert.ok(html.includes('EN ·'));
+  assert.throws(() => messageHTML(article('bad', { url: 'javascript:alert(1)' }), output));
+});
+
+test('Telegram distinguishes explicit rate limits from ambiguous network failures', async () => {
+  const limited = new Telegram(
+    'test',
+    async () =>
+      new Response(
+        JSON.stringify({ ok: false, error_code: 429, parameters: { retry_after: 30 } }),
+        { status: 429 },
+      ),
+  );
+  await assert.rejects(
+    limited.send(1, 'text'),
+    (error) => error.retryAfter === 30 && !error.uncertain,
+  );
+  const timeout = new Telegram('test', async () => {
+    throw Error('timeout');
+  });
+  await assert.rejects(timeout.send(1, 'text'), (error) => error.uncertain === true);
+});
+
+test('Telegram link is private, expiring and single use; outbox avoids resends and supports stop', async () => {
+  const store = new Store({ path: ':memory:' });
+  const studio = new Studio(store);
+  const db = new NewsDatabase({ store });
+  const messages = [];
+  const telegram = {
+    call: async (method) => (method === 'getMe' ? { username: 'test_bot' } : true),
+    send: async (chat, text) => {
+      messages.push({ chat, text });
+      return { message_id: messages.length };
+    },
+  };
+  const service = new PersonalNews({
+    studio,
+    db,
+    telegram,
+    env: {
+      TELEGRAM_BOT_TOKEN: 'test',
+      CRON_SECRET: 'test-secret',
+      PUBLIC_APP_URL: 'https://example.test',
+    },
+    bilingual: {
+      prepare: async () => ({
+        vi: { title: 'Tin Việt', summary: 'Mô tả' },
+        en: { title: 'English news', summary: 'Description' },
+      }),
+    },
+  });
+  try {
+    await studio.initialize();
+    await assert.rejects(service.save({ ...DEFAULT_NEWS, enabled: true }), /Liên kết/);
+    const link = await service.connect();
+    const code = new URL(link.url).searchParams.get('start');
+    await receiveTelegram(
+      { message: { chat: { id: 10, type: 'group' }, text: `/start ${code}` } },
+      { db, telegram },
+    );
+    assert.equal((await service.status()).telegram.connected, false);
+    const start = { message: { chat: { id: 10, type: 'private' }, text: `/start ${code}` } };
+    await receiveTelegram(start, { db, telegram });
+    await receiveTelegram(start, { db, telegram });
+    assert.equal(messages.length, 1);
+    assert.equal((await service.status()).telegram.connected, true);
+    await service.save({ ...DEFAULT_NEWS, enabled: true, topics: ['ai'] });
+    await store.put('article', article('first'));
+    assert.equal(await service.enqueue('local', await service.preferences()), 1);
+    assert.equal(await service.enqueue('local', await service.preferences()), 0);
+    assert.equal((await service.deliver({ ownerId: 'local', limit: 1 })).sent, 1);
+    assert.equal((await service.deliver({ ownerId: 'local', limit: 1 })).sent, 0);
+    assert.equal(messages.length, 2);
+    assert.ok(messages[1].text.includes('VI ·'));
+    await receiveTelegram(
+      { message: { chat: { id: 10, type: 'private' }, text: '/stop' } },
+      { db, telegram },
+    );
+    assert.equal((await service.preferences()).enabled, false);
+    assert.equal((await service.status()).telegram.connected, false);
+  } finally {
+    store.close();
+  }
+});
+
+test('Uncertain Telegram sends are kept for review and not automatically resent', async () => {
+  const store = new Store({ path: ':memory:' });
+  const studio = new Studio(store);
+  const db = new NewsDatabase({ store });
+  let calls = 0;
+  const service = new PersonalNews({
+    studio,
+    db,
+    env: { TELEGRAM_BOT_TOKEN: 'test' },
+    telegram: {
+      send: async () => {
+        calls++;
+        throw Object.assign(Error('connection lost'), { uncertain: true });
+      },
+    },
+    bilingual: { prepare: async () => ({ vi: { title: 'Việt' }, en: { title: 'English' } }) },
+  });
+  try {
+    await db.put('news_telegram_links', { owner_id: 'local', chat_id: 10 });
+    await service.save({ ...DEFAULT_NEWS, enabled: true, topics: ['ai'] });
+    await store.put('article', article('uncertain'));
+    await service.enqueue('local', await service.preferences());
+    await service.deliver({ limit: 1 });
+    await service.deliver({ limit: 1 });
+    assert.equal(calls, 1);
+    assert.equal((await db.read('news_deliveries'))[0].status, 'uncertain');
+    assert.equal((await db.rpc('news_acquire_cycle')) !== null, true);
+    assert.equal(await db.rpc('news_acquire_cycle'), null);
+  } finally {
+    store.close();
+  }
+});

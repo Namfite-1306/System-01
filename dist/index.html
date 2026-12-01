@@ -4,29 +4,35 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="theme-color" content="#0a0a0a" />
-    <title>Research Studio — News to Insight</title>
+    <title>Research Studio — Personalized News</title>
     <link rel="stylesheet" href="/style.css" />
     <link rel="stylesheet" href="/fonts/fonts.css" />
     <link id="workspace-theme" rel="stylesheet" href="/workspace-theme.css" />
     <link rel="stylesheet" href="/ui-language.css" />
+    <link rel="stylesheet" href="/personalized.css" />
     <script src="/theme.js" defer></script>
   </head>
   <body>
     <a class="skip-link" href="#main">Đến nội dung chính</a>
     <aside class="sidebar">
-      <a class="brand" href="#events"
+      <a class="brand" href="#news"
         ><span class="brand-icon">r<span>↗</span></span>
         <div>Research Studio</div></a
       >
       <nav aria-label="Điều hướng">
+        <button data-page="news" class="active">Bản tin của bạn</button>
         <button data-page="events" class="active">
-          <span>◫</span> Bàn tin tức <i id="event-count">0</i></button
-        ><button data-page="timeline"><span>◷</span> Dòng sự kiện</button
-        ><button data-page="graph"><span>⌘</span> Bản đồ liên kết</button
-        ><button data-page="ecosystems"><span>▧</span> Hệ sinh thái</button>
-        <button data-page="cases"><span>▤</span> Case & brief <i id="case-count">0</i></button
-        ><button data-page="analyses"><span>✎</span> Bài viết</button
-        ><button data-page="portfolio"><span>↗</span> Portfolio</button>
+          <span>◫</span> Thư viện tin <i id="event-count">0</i>
+        </button>
+        <details>
+          <summary>Công cụ nghiên cứu</summary>
+          <button data-page="timeline"><span>◷</span> Dòng sự kiện</button
+          ><button data-page="graph"><span>⌘</span> Bản đồ liên kết</button
+          ><button data-page="ecosystems"><span>▧</span> Hệ sinh thái</button>
+          <button data-page="cases"><span>▤</span> Case & brief <i id="case-count">0</i></button
+          ><button data-page="analyses"><span>✎</span> Bài viết</button
+          ><button data-page="portfolio"><span>↗</span> Portfolio</button>
+        </details>
       </nav>
       <div class="sidebar-bottom">
         <button data-page="settings"><span>⚙</span> Nguồn & thiết lập</button>

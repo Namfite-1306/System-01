@@ -1,5 +1,71 @@
 # Research Studio
 
+## Bản tin cá nhân hóa và Telegram
+
+Trang chính là **Bản tin của bạn**. Mỗi tài khoản chọn chủ đề, từ khóa Việt Anh Trung,
+từ khóa tìm repo GitHub, nội dung loại trừ và mô tả công việc để xếp hạng tin.
+Kết quả được lọc theo độ mới rồi xếp theo độ khớp, tuổi tin và từ khóa công việc.
+Mỗi dòng truy vấn dùng phép AND giữa các từ. Các dòng và các chủ đề dùng phép OR.
+Nguồn đọc chính là tiếng Việt, tiếng Anh và tiếng Trung. Truy vấn luân phiên qua
+các lượt chạy để giới hạn thời gian xử lý. Repo GitHub được tìm qua REST Search API,
+lọc repo công khai tạo trong 30 ngày gần đây, loại fork và repo đã lưu trữ.
+
+### Bật trên bản web
+
+1. Chạy `supabase/004_personalized_news.sql` trong SQL Editor ở chế độ **Database**.
+   Migration tạo sở thích riêng, liên kết Telegram, hàng đợi gửi, cache dịch và
+   khóa worker. Client chỉ đọc các lượt gửi của mình. Chỉ service role xác nhận
+   liên kết, claim hàng đợi và ghi trạng thái gửi.
+2. Thêm `TELEGRAM_BOT_TOKEN` vào Vercel Environment Variables khi có bot.
+   Đặt `PUBLIC_APP_URL=https://system-01-topaz.vercel.app`.
+   Webhook dùng `TELEGRAM_WEBHOOK_SECRET`, có thể dùng `CRON_SECRET` nếu chưa đặt
+   biến riêng. Bot token và service-role key được dùng phía máy chủ.
+3. Đăng nhập web, lưu sở thích, chọn **Kết nối Telegram**, mở liên kết và nhấn
+   **Start** trong cuộc chat riêng. Mã liên kết có thời hạn 10 phút và dùng một lần.
+   Quay lại web để bật gửi tin. Gửi `/stop` hoặc chọn Ngắt kết nối để dừng.
+4. Mỗi tin có tiêu đề và mô tả ngắn bằng cả Việt và Anh, thời gian và link nguồn.
+   Nếu có `OPENAI_API_KEY`, dùng model đã cấu hình để dịch và rút gọn từ dữ liệu
+   nguồn. Khi thiếu key, dùng MyMemory cho các trích đoạn ngắn. Lỗi dịch giữ tin
+   trong hàng đợi và hiển thị trạng thái. Lượt gửi không rõ Telegram đã nhận hay
+   chưa được giữ ở trạng thái cần kiểm tra. Người dùng có thể xác nhận thử lại.
+5. Chọn giới hạn tin mỗi lượt và trong 24 giờ. Chọn **Quét nguồn ngay** để lấy tin
+   theo sở thích, hoặc **Gửi tin phù hợp ngay** sau khi liên kết và bật nhận tin.
+
+### Lịch cập nhật
+
+`vercel.json` có lịch dự phòng hằng ngày. Để quét mỗi 15 phút, thêm hai secret
+`system01_app_url` và `system01_cron_secret` trong Supabase Vault, dùng URL web và
+giá trị CRON_SECRET của Vercel. Sau đó chạy `supabase/005_news_schedule.sql`.
+Worker dùng khóa để tránh hai lượt chạy chồng nhau. Mỗi lượt tối đa 100 subscription
+đang bật, tối đa 8 truy vấn Google News hoặc GitHub và 10 lượt gửi trong thời gian
+còn lại. Lượt gửi mới ở trạng thái chờ được xử lý tiếp trong các lần chạy sau.
+Tần suất nhận thực tế phụ thuộc lịch worker, số tài khoản, thời gian dịch và hạn mức.
+Ở local, `INGEST_INTERVAL_MINUTES=15` bật vòng quét khi tiến trình Node đang chạy.
+
+### Phạm vi và hướng nâng cấp
+
+Nguồn đang dùng gồm RSS của Al Jazeera, Guardian, UN News, arXiv AI, OpenAI News,
+GitHub Changelog, VnExpress Khoa học công nghệ, RTHK và Solidot, cùng các RSS kinh tế,
+Google News Search và GitHub Search.
+Chỉ thu tiêu đề, mô tả nguồn và metadata công khai. Màn hình hiển thị số truy vấn
+đã quét, thời điểm và nguồn lỗi để kiểm tra độ phủ. Nguồn có thể giới hạn số bài,
+trả lỗi hoặc cập nhật chậm. Bản tin được chọn theo cấu hình và hạn mức gửi.
+Mỗi lần xếp hạng xét tối đa 2.000 bài mới nhất trong khoảng thời gian đã chọn.
+Giao diện báo khi chạm giới hạn này. Mặc định lấy tin trong 48 giờ, nhận tối đa
+5 tin mỗi lượt và 20 tin trong 24 giờ, có thể chỉnh trong sở thích.
+
+Ưu tiên nâng cấp tiếp theo là nguồn địa phương và API tin có giấy phép để tăng
+độ phủ, embedding đa ngôn ngữ để gom cùng sự kiện và hiểu sở thích theo nghĩa,
+lọc ứng viên theo sở thích ngay trong database để vượt giới hạn 2.000 bài, và worker có hàng
+đợi bền vững để tăng số truy vấn và lượt gửi. Tìm GitHub hiện tập trung repo mới,
+việc theo dõi release hoặc cập nhật đáng kể của repo lâu năm cần bổ sung adapter.
+Cache dịch dùng chung cho cùng nội dung để giảm chi phí. Dung lượng kho và cache
+cần thêm chính sách lưu trữ theo thời gian khi vận hành lâu dài.
+
+Tham khảo [Telegram Bot API](https://core.telegram.org/bots/api),
+[GitHub Search API](https://docs.github.com/en/rest/search/search),
+[Supabase Cron](https://supabase.com/docs/guides/cron).
+
 ## Triển khai Vercel và Supabase
 
 Project Supabase dùng cho bản web là `https://ozxiphcwcgpwukffehlt.supabase.co`.
@@ -24,7 +90,8 @@ Project Supabase dùng cho bản web là `https://ozxiphcwcgpwukffehlt.supabase.
    Supabase Settings → API Keys → Legacy API Keys. Dùng một chuỗi bí mật ngẫu nhiên
    tối thiểu 32 ký tự cho CRON_SECRET. Bật các biến tương ứng cho Preview nếu cần thử cron.
    API của người dùng xác thực bằng Supabase Auth và truy cập database bằng JWT
-   của chính người dùng. Service-role key chỉ dùng trong tác vụ RSS phía máy chủ.
+   của chính người dùng. Service-role key dùng cho tác vụ RSS, liên kết Telegram
+   và xử lý hàng đợi gửi phía máy chủ.
 5. Commit và push từ VS Code. Vercel build bằng `npm run build`. Sau deploy,
    `/api/config` trả cấu hình công khai và trang `/login.html` cho đăng nhập,
    tạo tài khoản, đặt lại mật khẩu. `/api/health` yêu cầu phiên đăng nhập hợp lệ.
