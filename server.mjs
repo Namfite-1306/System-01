@@ -129,6 +129,12 @@ export async function createServer(options = {}) {
           await receiveTelegram(body, {
             db: options.newsAdminDb || newsDb,
             telegram: news.telegram,
+            dispatch: (ownerId) => {
+              const task = news
+                .processBotRequests({ ownerId })
+                .catch((e) => console.error('Telegram command worker failed', e.message));
+              if (options.defer) options.defer(task);
+            },
           }),
         );
       if (path === '/api/news/preferences' && method === 'GET') return json(await news.status());

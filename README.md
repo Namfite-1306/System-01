@@ -31,7 +31,38 @@ lọc repo công khai tạo trong 30 ngày gần đây, loại fork và repo đ�
 5. Chọn giới hạn tin mỗi lượt và trong 24 giờ. Chọn **Quét nguồn ngay** để lấy tin
    theo sở thích, hoặc **Gửi tin phù hợp ngay** sau khi liên kết và bật nhận tin.
 
-### Lịch cập nhật
+### Nút và lệnh Telegram
+
+Chạy thêm `supabase/006_telegram_commands.sql` sau migration 004, trước khi deploy
+code mới. Migration thêm hàng đợi yêu cầu bot, chống xử lý lặp update và hỗ trợ gửi
+theo yêu cầu khi lịch tự động đang tạm tắt. Giữ lịch Cron 005 đã cấu hình.
+Sau khi deploy, gửi `/start` trong cuộc chat đã liên kết để hiện bàn phím và menu lệnh.
+Telegram đăng ký tên lệnh bằng chữ thường; bot cũng nhận `/Start`, `/Capnhat`,
+`/Settime` và `/Field` khi người dùng gõ trực tiếp.
+
+| Lệnh | Hành vi |
+| --- | --- |
+| `/start` | Hiện các nút điều khiển và cấu hình hiện tại. Tài khoản chưa liên kết được hướng dẫn mở web. |
+| `/capnhat` | Quét nguồn và gửi ngay các tin phù hợp chưa gửi, vẫn tuân hạn mức 24 giờ. |
+| `/settime` | Hiện giờ mẫu và chờ nhập giờ. `/settime 07:00,12:00,18:00` đặt tối đa 4 giờ mỗi ngày theo Việt Nam UTC+7. |
+| `/settime off` | Trở lại khoảng cách giữa các lượt đã chọn trên web. |
+| `/field` | Chọn Thế giới, AI, Công nghệ, Kinh tế hoặc nhập từ khóa riêng, ví dụ `/field quản lý dự án`. Lấy một lượt riêng và giữ sở thích thường ngày. |
+| `/stop` | Ngắt liên kết và tắt tự động, liên kết lại trên web để dùng tiếp. |
+
+Giờ cố định được lưu vào `settings.receive_times`. Khi có giờ cố định, chúng thay
+cho `interval_minutes`; lưu sở thích trên web vẫn giữ lịch do Telegram đặt.
+Cron mỗi 15 phút xét các mốc đã tới, nên không đảm bảo gửi đúng phút đã đặt.
+Gửi `/start` để xem lịch đang có hiệu lực. Bot có nút màu xanh lá/xanh dương trên
+client hỗ trợ `KeyboardButton.style`; màu chữ và màu nền tin nhắn do Telegram quản lý.
+Tiêu đề được in đậm, mỗi ngôn ngữ có cờ riêng, nguồn và giờ bài viết dùng UTC+7.
+
+Yêu cầu lấy tin được ghi bền vững trước khi phản hồi webhook. Vercel dùng `waitUntil`
+để xử lý ngay; nếu chưa bắt đầu được, Cron sẽ xử lý yêu cầu còn chờ. Mỗi tài khoản
+có tối đa một yêu cầu đang chờ/chạy và tối thiểu 30 giây giữa các yêu cầu. Khi worker
+bị gián đoạn, các bài đã vào hàng đợi vẫn được xử lý; yêu cầu chưa hoàn tất có thể
+gửi lại bằng `/capnhat` mà không gửi lại bài cũ.
+
+### Lịch chạy máy chủ
 
 `vercel.json` có lịch dự phòng hằng ngày. Để quét mỗi 15 phút, thêm hai secret
 `system01_app_url` và `system01_cron_secret` trong Supabase Vault, dùng URL web và
