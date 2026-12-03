@@ -121,6 +121,28 @@ test('Hosted API validates users and isolates workspaces through owner filters a
   assert.equal((await request('/api/state')).status, 401);
   assert.equal((await request('/api/state', 'invalid')).status, 401);
   assert.equal((await request('/api/cron')).status, 401);
+  const meA = await request('/api/me', 'token-a');
+  assert.equal(meA.data.id, users['token-a'].id);
+  assert.equal(meA.data.email, users['token-a'].email);
+  assert.equal(
+    (await request(`/api/me?owner_id=${users['token-b'].id}`, 'token-a')).data.id,
+    users['token-a'].id,
+  );
+  assert.equal(
+    (await request('/api/me', 'token-a', 'PATCH', { display_name: 'Alice' })).data.display_name,
+    'Alice',
+  );
+  assert.notEqual((await request('/api/me', 'token-b')).data.display_name, 'Alice');
+  assert.equal(
+    (
+      await request('/api/me', 'token-a', 'PATCH', {
+        display_name: 'Hack',
+        owner_id: users['token-b'].id,
+      })
+    ).status,
+    400,
+  );
+  assert.equal((await request('/api/me', '', 'PATCH', { display_name: 'Guest' })).status, 401);
   assert.equal((await request('/api/demo', 'token-a', 'POST', {})).status, 200);
   assert.ok((await request('/api/state', 'token-a')).data.events.length > 0);
   assert.equal((await request('/api/state', 'token-b')).data.events.length, 0);

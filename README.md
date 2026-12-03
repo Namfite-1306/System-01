@@ -40,6 +40,21 @@ cũ nếu chưa được thu thập lại. Tin đã gửi không tự sửa và 
 
 ### Thêm người dùng
 
+Trên bản Vercel, **ID UUID do Supabase Auth cấp** là danh tính chính thức.
+Email dùng đăng nhập, tên hiển thị có thể trùng và đổi được. BE xác minh access
+token bằng `auth.getUser()`, lấy owner_id từ kết quả này; không nhận owner_id,
+role hoặc ID tài khoản từ form. `GET /api/me` trả thông tin đã xác minh;
+`PATCH /api/me` chỉ cho đổi tên hiển thị và lưu vào profile riêng dưới RLS.
+Tên, email và mã tài khoản xuất hiện ở mục Tài khoản của bạn trên trang chính.
+Khi đổi tài khoản/đăng xuất, FE xóa bản nháp phiên của tài khoản cũ và tải lại
+không gian; hai người dùng trên cùng trình duyệt không dùng chung bản nháp phiên.
+
+Trước khi mở cho người khác, chạy `supabase/007_multi_user_delivery.sql` sau 006.
+Migration bổ sung chỉ mục và ưu tiên người được gửi ít gần đây nhất để hàng đợi
+luân phiên giữa các tài khoản. Mỗi chủ sở hữu vẫn chỉ có một tin đang xử lý,
+tuân hạn mức và trạng thái liên kết riêng. Đăng ký mới có ô tên hiển thị và luồng
+xác nhận email. Bản local vẫn là chế độ một người dùng; chia sẻ bản Vercel có Auth.
+
 Mỗi người đăng ký tài khoản riêng trên web, chọn chủ đề/từ khóa, loại trừ, mô tả
 công việc và giờ nhận của mình. Người có nhu cầu ngoài các chủ đề mẫu có thể dùng
 từ khóa riêng theo từng ngôn ngữ và lệnh `/field <từ khóa>`. Bỏ các chủ đề và từ

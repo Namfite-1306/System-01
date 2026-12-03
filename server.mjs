@@ -12,6 +12,7 @@ import { pdfBuffer } from './lib/pdf.mjs';
 import { NewsDatabase } from './lib/news-database.mjs';
 import { PersonalNews, receiveTelegram } from './lib/news-service.mjs';
 import { validTelegramWebhook } from './lib/telegram.mjs';
+import { accountInfo, saveAccount } from './lib/account.mjs';
 const ROOT = dirname(fileURLToPath(import.meta.url));
 const esc = (s) =>
   String(s ?? '').replace(
@@ -124,6 +125,9 @@ export async function createServer(options = {}) {
             ? 1440
             : Number(process.env.INGEST_INTERVAL_MINUTES || 0),
         });
+      if (path === '/api/me' && method === 'GET') return json(await accountInfo(store));
+      if (path === '/api/me' && method === 'PATCH')
+        return json(await saveAccount(store, null, body));
       if (telegramWebhook)
         return json(
           await receiveTelegram(body, {

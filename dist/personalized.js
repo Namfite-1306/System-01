@@ -30,11 +30,16 @@ const options = (values, current, suffix = '') =>
     )
     .join('');
 export async function personalizedPage(api) {
-  const [status, inbox] = await Promise.all([api('/news/preferences'), api('/news/inbox')]);
+  const [status, inbox, account] = await Promise.all([
+    api('/news/preferences'),
+    api('/news/inbox'),
+    api('/me'),
+  ]);
   const p = status.preferences,
     connection = status.telegram;
   const last = status.collection;
   return `<div class="page-head"><div><h1>Bản tin của bạn</h1><p>Theo dõi những chủ đề phục vụ công việc và nhận tin bằng tiếng Việt cùng tiếng Anh trên Telegram.</p></div><button class="btn" id="news-refresh">Quét nguồn ngay</button></div>
+  ${!status.setup_complete ? '<section class="news-get-started"><h2>Thiết lập bản tin của bạn</h2><ol><li>Chọn chủ đề hoặc nhập từ khóa riêng, rồi lưu sở thích.</li><li>Liên kết Telegram bằng liên kết dành cho tài khoản này.</li><li>Bật gửi tự động và lưu lại để bắt đầu nhận tin.</li></ol><p>Mỗi người dùng có sở thích, lịch nhận và cuộc chat Telegram riêng. Bạn có thể bỏ các lựa chọn mẫu và theo dõi lĩnh vực khác.</p></section>' : ''}
   <div class="personal-news-layout"><section><form id="news-preferences" class="panel personal-news-form">
   <h2>Chủ đề theo dõi</h2><fieldset class="news-topic-options"><legend class="sr-only">Chọn chủ đề quan tâm</legend>${Object.entries(
     topicLabels,
@@ -64,13 +69,26 @@ export async function personalizedPage(api) {
   <p class="news-help">Lịch nhận có hiệu lực khi worker chạy. Gói Vercel Hobby đang có lịch dự phòng hằng ngày. Dùng Supabase Cron để quét mỗi 15 phút.</p>
   <div class="button-row"><button class="btn primary" type="submit">Lưu sở thích</button><span id="news-save-status" role="status" aria-live="polite"></span></div></form>
   <section class="news-inbox"><div class="panel-heading"><h2>Tin phù hợp</h2><span>${inbox.articles.length} tin hiển thị</span></div><p class="news-help">${esc(inbox.scope)} Đã xét ${inbox.candidates_scanned} mục gần nhất.${inbox.capped ? ' Kho có thể còn tin ngoài giới hạn xét 2.000 mục.' : ''}</p>${inbox.articles.length ? inbox.articles.map((article) => `<article class="news-card"><div class="news-meta">${esc(article.source_name)} · ${esc(article.language.toUpperCase())} · ${new Date(article.published_at).toLocaleString('vi-VN')}</div><h3><a href="${esc(article.url)}" target="_blank" rel="noopener noreferrer">${esc(article.title)}</a></h3><p>${esc(article.summary)}</p><small>Khớp ${esc(article.matched_topics.join(', '))}</small></article>`).join('') : '<div class="empty"><h3>Chưa có tin khớp sở thích</h3><p>Lưu chủ đề và từ khóa, sau đó chọn Quét nguồn ngay.</p></div>'}</section></section>
-  <aside class="personal-news-aside"><section class="panel"><h2>Telegram</h2><p>${connection.connected ? 'Đã liên kết tài khoản Telegram.' : connection.configured ? 'Bot sẵn sàng để liên kết.' : 'Chờ cấu hình bot trên máy chủ.'}</p><div class="news-action-stack"><button class="btn" id="telegram-connect">${connection.connected ? 'Liên kết lại' : 'Kết nối Telegram'}</button>${connection.connected ? '<button class="btn" id="telegram-send">Gửi tin phù hợp ngay</button><button class="card-action" id="telegram-disconnect">Ngắt kết nối</button>' : ''}</div><div id="telegram-link" role="status" aria-live="polite"></div><p class="news-help">Mỗi tin gửi có hai phần VI và EN, thời gian và link nguồn. Gửi /stop cho bot để dừng nhận tin.</p></section>
+  <aside class="personal-news-aside"><section class="panel news-account"><h2>Tài khoản của bạn</h2><p class="news-account-email">${esc(account.email || 'Chế độ local · một người dùng')}</p><form id="account-form"><label class="news-field" for="account-name">Tên hiển thị<input id="account-name" name="display_name" value="${esc(account.display_name)}" required maxlength="80" autocomplete="nickname"></label><button class="btn" type="submit">Lưu tên hiển thị</button></form>${account.mode === 'supabase' ? `<details class="news-account-details"><summary>Mã tài khoản</summary><code>${esc(account.id)}</code><p class="news-help">Email dùng để đăng nhập. Mã này xác định tài khoản và dữ liệu của bạn, kể cả khi đổi tên hiển thị.</p></details>` : '<p class="news-help">Bản local dùng chung một kho dữ liệu. Dùng bản Vercel có đăng nhập để tách tài khoản cho nhiều người.</p>'}</section><section class="panel"><h2>Telegram</h2><p>${connection.connected ? 'Đã liên kết tài khoản Telegram.' : connection.configured ? 'Bot sẵn sàng để liên kết.' : 'Chờ cấu hình bot trên máy chủ.'}</p><div class="news-action-stack"><button class="btn" id="telegram-connect">${connection.connected ? 'Liên kết lại' : 'Kết nối Telegram'}</button>${connection.connected ? '<button class="btn" id="telegram-send">Gửi tin phù hợp ngay</button><button class="card-action" id="telegram-disconnect">Ngắt kết nối</button>' : ''}</div><div id="telegram-link" role="status" aria-live="polite"></div><p class="news-help">Liên kết này chỉ dành cho tài khoản đang đăng nhập. Mỗi tin gửi có hai phần VI và EN, thời gian và link nguồn. Gửi /stop cho bot để dừng nhận tin.</p></section>
   <section class="panel"><h2>Độ phủ nguồn</h2>${last ? `<p>Quét gần nhất ${new Date(last.checked_at).toLocaleString('vi-VN')}</p><p>${last.queries_completed}/${last.query_count} truy vấn trong lượt gần nhất.</p><ul class="news-source-health">${last.reports.map((report) => `<li>${esc(report.source)}<span>${report.status === 'ok' ? `${report.fetched} mục` : esc(report.error || 'Kết quả một phần')}</span></li>`).join('')}</ul>` : '<p>Chưa có báo cáo từ worker.</p>'}<p class="news-help">Theo dõi RSS và API công khai. Nguồn có thể trả thiếu tin, giới hạn truy cập hoặc lỗi. Mỗi lượt luân phiên một phần truy vấn để nằm trong thời gian xử lý.</p></section>
   <section class="panel"><h2>Lịch sử gửi</h2>${inbox.deliveries.length ? `<ul class="news-source-health">${inbox.deliveries.map((row) => `<li><strong>${esc(row.title)}</strong><span>${esc(statusLabels[row.status] || row.status)}${row.error ? ` · ${esc(row.error)}` : ''}</span>${['failed', 'uncertain'].includes(row.status) ? `<button class="card-action" data-retry-delivery="${esc(row.id)}" data-uncertain="${row.status === 'uncertain'}">Thử gửi lại</button>` : ''}</li>`).join('')}</ul>` : '<p>Các lượt gửi sẽ xuất hiện ở đây.</p>'}</section></aside></div>`;
 }
 export function bindPersonalized({ api, render, busy, waitJob, toast }) {
   const form = document.querySelector('#news-preferences');
   if (!form) return;
+  document.querySelector('#account-form').onsubmit = (event) => {
+    event.preventDefault();
+    busy(event.submitter, async () => {
+      const account = await api('/me', 'PATCH', {
+        display_name: document.querySelector('#account-name').value,
+      });
+      document.querySelector('.profile-mini > div').textContent = account.display_name;
+      document.querySelector('.avatar').textContent = account.display_name
+        .slice(0, 2)
+        .toUpperCase();
+      toast('Đã lưu tên hiển thị.');
+    });
+  };
   document.querySelectorAll('[data-retry-delivery]').forEach((button) => {
     button.onclick = () =>
       busy(button, async () => {

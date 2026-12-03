@@ -60,7 +60,8 @@ function rememberDraft() {
   }
 }
 
-let workTrack = sessionStorage.getItem('work-track') || 'consulting';
+const trackStorageKey = `studio-track:${document.documentElement.dataset.userId || 'local'}`;
+let workTrack = sessionStorage.getItem(trackStorageKey) || 'consulting';
 const trackName = (t) => (t === 'copywriting' ? 'Copywriting' : 'Consulting');
 let visibleCount = 20,
   period = 'all',
@@ -536,7 +537,7 @@ function createCaseDialog(id) {
       await refresh();
       selectedCase = result.id;
       workTrack = result.track || track;
-      sessionStorage.setItem('work-track', workTrack);
+      sessionStorage.setItem(trackStorageKey, workTrack);
       await navigate('cases', { detail: true });
       toast('Đề case đã được lưu.');
     });
@@ -635,7 +636,7 @@ function bind(root = document) {
         if (dirty && !confirm('Rời bài chưa lưu để đổi hướng làm việc?')) return;
         dirty = false;
         workTrack = b.dataset.track;
-        sessionStorage.setItem('work-track', workTrack);
+        sessionStorage.setItem(trackStorageKey, workTrack);
         selectedCase = '';
         selectedAnalysis = '';
         await render();
@@ -780,7 +781,7 @@ function bind(root = document) {
         dirty = false;
         selectedCase = b.dataset.openCase;
         workTrack = state.cases.find((c) => c.id === selectedCase)?.track || 'consulting';
-        sessionStorage.setItem('work-track', workTrack);
+        sessionStorage.setItem(trackStorageKey, workTrack);
         navigate('cases', { detail: true });
       }),
   );
@@ -796,7 +797,7 @@ function bind(root = document) {
             (c) => c.id === state.analyses.find((a) => a.id === selectedAnalysis)?.case_id,
           )?.track ||
           'consulting';
-        sessionStorage.setItem('work-track', workTrack);
+        sessionStorage.setItem(trackStorageKey, workTrack);
         navigate('analyses', { detail: true });
       }),
   );

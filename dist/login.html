@@ -14,8 +14,12 @@
     <main class="login-panel">
       <a href="/landing.html" class="login-brand">Research Studio</a>
       <h1>Đăng nhập</h1>
-      <p>Theo dõi chủ đề của bạn và kết nối bản tin Telegram.</p>
+      <p>Tạo tài khoản riêng để chọn chủ đề, đặt lịch và nhận bản tin qua Telegram của bạn.</p>
       <form id="login-form" aria-describedby="auth-message">
+        <div class="field" id="signup-name-field" hidden>
+          <label for="auth-name">Tên hiển thị</label>
+          <input id="auth-name" name="display_name" autocomplete="nickname" maxlength="80" />
+        </div>
         <div class="field" id="email-field">
           <label for="auth-email">Email</label>
           <input id="auth-email" type="email" autocomplete="email" required maxlength="254" />
@@ -42,9 +46,7 @@
           >
             Đăng nhập
           </button>
-          <button class="btn" name="action" value="signup" type="submit" disabled>
-            Tạo tài khoản
-          </button>
+          <button class="btn" id="signup-mode" type="button" disabled>Tạo tài khoản mới</button>
         </div>
         <button class="card-action" id="reset-password" value="reset" type="button" disabled>
           Quên mật khẩu
