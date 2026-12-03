@@ -6,7 +6,8 @@ import { bindGraph } from './graph.js';
 import { esc, matchesSearch, wordCount, markdownPreview } from './ui-utils.js';
 import { createApi } from './api.js';
 import { accessToken } from './auth-client.js';
-import { personalizedPage, bindPersonalized } from './personalized.js';
+import { personalizedPage, bindPersonalized, refreshPersonalized } from './personalized.js';
+import { startHourlyRefresh } from './hourly-refresh.js';
 const confirm = (message) => window.confirm(translateUI(message));
 const prompt = (message, value) => window.prompt(translateUI(message), value);
 const $ = (s) => document.querySelector(s);
@@ -1013,6 +1014,17 @@ $('#today').textContent = new Date().toLocaleDateString(uiLocale(), {
   day: '2-digit',
   month: '2-digit',
   year: 'numeric',
+});
+startHourlyRefresh({
+  active: () => page === 'news' && !document.hidden,
+  refresh: () =>
+    refreshPersonalized({
+      api,
+      render,
+      busy,
+      toast,
+      active: () => page === 'news' && !document.hidden,
+    }),
 });
 try {
   await refresh();

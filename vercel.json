@@ -24,7 +24,6 @@
       ]
     }
   ],
-  "crons": [{ "path": "/api/cron", "schedule": "0 23 * * *" }],
   "env": {
     "SUPABASE_URL": "https://ozxiphcwcgpwukffehlt.supabase.co",
     "SUPABASE_PUBLISHABLE_KEY": "sb_publishable__MPQuvBKKNz70snj7bF9Ow_ZBdRD9Ad",

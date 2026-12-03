@@ -13,6 +13,7 @@ import { NewsDatabase } from './lib/news-database.mjs';
 import { PersonalNews, receiveTelegram } from './lib/news-service.mjs';
 import { validTelegramWebhook } from './lib/telegram.mjs';
 import { accountInfo, saveAccount } from './lib/account.mjs';
+import { nextCollectionDelay } from './lib/news-schedule.mjs';
 const ROOT = dirname(fileURLToPath(import.meta.url));
 const esc = (s) =>
   String(s ?? '').replace(
@@ -122,8 +123,10 @@ export async function createServer(options = {}) {
           model: studio.config.model,
           portfolio_configured: Boolean(studio.config.portfolioUrl),
           scheduler_minutes: options.serverless
-            ? 1440
-            : Number(process.env.INGEST_INTERVAL_MINUTES || 0),
+            ? 60
+            : Number(process.env.INGEST_INTERVAL_MINUTES || 0) >= 15
+              ? 60
+              : 0,
         });
       if (path === '/api/me' && method === 'GET') return json(await accountInfo(store));
       if (path === '/api/me' && method === 'PATCH')
@@ -425,12 +428,23 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   const port = Number(process.env.PORT || 4318);
   server.listen(port, host, () => console.log(`Research Studio: http://${host}:${port}`));
   const minutes = Number(process.env.INGEST_INTERVAL_MINUTES || 0);
-  const timer =
-    minutes >= 15
-      ? setInterval(() => news.cycle().catch((e) => console.error(e.message)), minutes * 60000)
-      : null;
+  let timer = null,
+    stopping = false;
+  const arm = () => {
+    if (stopping) return;
+    timer = setTimeout(
+      () =>
+        news
+          .cycle()
+          .catch((e) => console.error(e.message))
+          .finally(arm),
+      nextCollectionDelay(),
+    );
+  };
+  if (minutes >= 15) arm();
   const stop = () => {
-    if (timer) clearInterval(timer);
+    stopping = true;
+    if (timer) clearTimeout(timer);
     server.close(() => {
       store.close();
       process.exit(0);

@@ -87,7 +87,7 @@ Telegram đăng ký tên lệnh bằng chữ thường; bot cũng nhận `/Start
 
 Giờ cố định được lưu vào `settings.receive_times`. Khi có giờ cố định, chúng thay
 cho `interval_minutes`; lưu sở thích trên web vẫn giữ lịch do Telegram đặt.
-Cron mỗi 15 phút xét các mốc đã tới, nên không đảm bảo gửi đúng phút đã đặt.
+Cron đầu mỗi giờ xét các mốc đã tới, nên không đảm bảo gửi đúng phút đã đặt.
 Gửi `/start` để xem lịch đang có hiệu lực. Bot có nút màu xanh lá/xanh dương trên
 client hỗ trợ `KeyboardButton.style`; màu chữ và màu nền tin nhắn do Telegram quản lý.
 Tiêu đề được in đậm, mỗi ngôn ngữ có cờ riêng, nguồn và giờ bài viết dùng UTC+7.
@@ -107,14 +107,28 @@ gửi lại bằng `/capnhat` mà không gửi lại bài cũ.
 
 ### Lịch chạy máy chủ
 
-`vercel.json` có lịch dự phòng hằng ngày. Để quét mỗi 15 phút, thêm hai secret
+Để quét vào đầu mỗi giờ (`0 * * * *`), thêm hai secret
 `system01_app_url` và `system01_cron_secret` trong Supabase Vault, dùng URL web và
 giá trị CRON_SECRET của Vercel. Sau đó chạy `supabase/005_news_schedule.sql`.
 Worker dùng khóa để tránh hai lượt chạy chồng nhau. Mỗi lượt tối đa 100 subscription
 đang bật, tối đa 8 truy vấn Google News hoặc GitHub và 10 lượt gửi trong thời gian
 còn lại. Lượt gửi mới ở trạng thái chờ được xử lý tiếp trong các lần chạy sau.
 Tần suất nhận thực tế phụ thuộc lịch worker, số tài khoản, thời gian dịch và hạn mức.
-Ở local, `INGEST_INTERVAL_MINUTES=15` bật vòng quét khi tiến trình Node đang chạy.
+Ở local, `INGEST_INTERVAL_MINUTES=60` bật lịch quét đầu mỗi giờ khi Node đang chạy.
+Các giá trị cũ >=15 cũng bật lịch đầu giờ. `0` tiếp tục tắt quét local.
+
+### Đổi lịch đã cài sang mỗi giờ
+
+Chạy `supabase/008_hourly_news_schedule.sql` trong SQL Editor ở chế độ Database.
+Script đổi job `system01-personal-news` sang `0 * * * *`, bật active và giữ nguyên
+URL, command cùng các Vault secret. Không cần tạo lại secret. Múi giờ Việt Nam
+lệch UTC đúng 7 giờ nên phút 00 của UTC cũng là phút 00 ở Việt Nam.
+Web tự đọc lại danh sách ở đầu giờ, tiếp tục kiểm tra đến phút 06 để chờ worker
+hoàn tất, và đọc lại khi người dùng quay lại tab. Chỉ danh sách tin, báo cáo nguồn
+và lịch sử gửi được thay, các form đang nhập được giữ nguyên. Việc làm mới FE
+chỉ đọc dữ liệu và không kích hoạt quét nguồn mới. Báo cáo chọn thời điểm mới
+nhất giữa quét riêng và quét nền. Lịch Telegram đã lưu vẫn riêng từng tài khoản;
+job mỗi giờ chỉ xét và xử lý các mốc đã tới.
 
 ### Phạm vi và hướng nâng cấp
 
@@ -157,7 +171,7 @@ Project Supabase dùng cho bản web là `https://ozxiphcwcgpwukffehlt.supabase.
    gửi phù hợp khi mở đăng ký cho người dùng thật.
 3. Trong Vercel, chọn Framework Preset **Other** và Root Directory là thư mục gốc
    của repository GitHub `Namfite-1306/System-01`. `vercel.json` khai báo build,
-   đầu ra `dist`, API Node.js 24, vùng Singapore và lịch RSS.
+   đầu ra `dist`, API Node.js 24 và vùng Singapore. Lịch quét do Supabase Cron gọi.
 4. URL Supabase và publishable key đã khai báo công khai trong `vercel.json`.
    Trong Environment Variables của Vercel, thêm `SUPABASE_SERVICE_ROLE_KEY`
    và `CRON_SECRET` cho Production để chạy lịch RSS. Lấy service_role JWT key ở
@@ -169,8 +183,8 @@ Project Supabase dùng cho bản web là `https://ozxiphcwcgpwukffehlt.supabase.
 5. Commit và push từ VS Code. Vercel build bằng `npm run build`. Sau deploy,
    `/api/config` trả cấu hình công khai và trang `/login.html` cho đăng nhập,
    tạo tài khoản, đặt lại mật khẩu. `/api/health` yêu cầu phiên đăng nhập hợp lệ.
-6. Lịch `0 23 * * *` chạy hằng ngày vào khoảng 06 giờ Việt Nam. Vercel Hobby có
-   độ lệch thời gian trong giờ được lên lịch. Nút **Lấy tin mới** và tìm tin Internet
+6. Lịch Supabase `0 * * * *` chạy ở đầu mỗi giờ Việt Nam, ví dụ 16:00, 17:00,
+   18:00. Không còn lịch cron dự phòng Vercel để tránh quét thêm ngoài mốc giờ. Nút **Lấy tin mới** và tìm tin Internet
    chạy theo yêu cầu của người đang đăng nhập. Các tác vụ dùng `waitUntil`, tối đa
    300 giây trên cấu hình này. Tìm kiếm lớn có thể cần thử lại với ít ngôn ngữ
    hoặc khoảng thời gian ngắn hơn nếu chạm giới hạn.
@@ -225,7 +239,7 @@ Mở http://127.0.0.1:4318. Hoặc chạy `start.ps1` trong PowerShell. Dừng b
 |---|---|
 | `OPENAI_API_KEY` | Mở tạo case và phản biện AI |
 | `OPENAI_MODEL` | Mặc định `gpt-4.1-mini`; đổi theo model được tài khoản cho phép |
-| `INGEST_INTERVAL_MINUTES` | 0 = tắt, >=15 = lấy RSS định kỳ khi server đang chạy |
+| `INGEST_INTERVAL_MINUTES` | 0 = tắt, >=15 = quét đầu mỗi giờ khi server local đang chạy |
 | `STUDIO_API_TOKEN` | Bearer token cho API; bắt buộc nếu mở server ra ngoài loopback |
 | `HOST` / `PORT` | Mặc định `127.0.0.1` / `4318` |
 | `PDF_FONT_PATH` | Font Unicode TTF; tự tìm Arial trên Windows và DejaVu trên Linux |

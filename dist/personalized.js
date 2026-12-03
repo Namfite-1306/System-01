@@ -29,6 +29,16 @@ const options = (values, current, suffix = '') =>
         `<option value="${value}" ${value === current ? 'selected' : ''}>${value}${suffix}</option>`,
     )
     .join('');
+function inboxMarkup(inbox) {
+  return `<section class="news-inbox"><div class="panel-heading"><h2>Tin phù hợp</h2><span>${inbox.articles.length} tin hiển thị</span></div><p class="news-help">${esc(inbox.scope)} Đã xét ${inbox.candidates_scanned} mục gần nhất.${inbox.capped ? ' Kho có thể còn tin ngoài giới hạn xét 2.000 mục.' : ''}</p>${inbox.articles.length ? inbox.articles.map((article) => `<article class="news-card"><div class="news-meta">${esc(article.source_name)} · ${esc(article.language.toUpperCase())} · ${new Date(article.published_at).toLocaleString('vi-VN')}</div><h3><a href="${esc(article.url)}" target="_blank" rel="noopener noreferrer">${esc(article.title)}</a></h3><p>${esc(article.summary)}</p><small>Khớp ${esc(article.matched_topics.join(', '))}</small></article>`).join('') : '<div class="empty"><h3>Chưa có tin khớp sở thích</h3><p>Lưu chủ đề và từ khóa, sau đó chọn Quét nguồn ngay.</p></div>'}</section>`;
+}
+function collectionMarkup(last) {
+  return `<section class="panel" id="news-source-report"><h2>Độ phủ nguồn</h2>${last ? `<p>${last.mode === 'background' ? 'Quét nền gần nhất' : 'Quét theo yêu cầu gần nhất'} ${new Date(last.checked_at).toLocaleString('vi-VN')}</p><p>${last.queries_completed}/${last.query_count} truy vấn trong lượt gần nhất.</p><ul class="news-source-health">${last.reports.map((report) => `<li>${esc(report.source)}<span>${report.status === 'ok' ? `${report.fetched} mục` : esc(report.error || 'Kết quả một phần')}</span></li>`).join('')}</ul>` : '<p>Chưa có báo cáo từ worker.</p>'}<p class="news-help">Theo dõi RSS và API công khai. Nguồn có thể trả thiếu tin, giới hạn truy cập hoặc lỗi. Mỗi lượt luân phiên một phần truy vấn để nằm trong thời gian xử lý.</p></section>`;
+}
+function deliveryMarkup(inbox) {
+  return `<section class="panel" id="news-delivery-history"><h2>Lịch sử gửi</h2>${inbox.deliveries.length ? `<ul class="news-source-health">${inbox.deliveries.map((row) => `<li><strong>${esc(row.title)}</strong><span>${esc(statusLabels[row.status] || row.status)}${row.error ? ` · ${esc(row.error)}` : ''}</span>${['failed', 'uncertain'].includes(row.status) ? `<button class="card-action" data-retry-delivery="${esc(row.id)}" data-uncertain="${row.status === 'uncertain'}">Thử gửi lại</button>` : ''}</li>`).join('')}</ul>` : '<p>Các lượt gửi sẽ xuất hiện ở đây.</p>'}</section>`;
+}
+
 export async function personalizedPage(api) {
   const [status, inbox, account] = await Promise.all([
     api('/news/preferences'),
@@ -66,12 +76,12 @@ export async function personalizedPage(api) {
     .join('')}</fieldset>
   <div class="news-query-grid"><label class="news-field">Nhận tin tối đa mỗi lượt<select name="max_items">${options([3, 5, 10], p.max_items, ' tin')}</select></label><label class="news-field">Giới hạn trong 24 giờ<select name="daily_limit">${options([10, 20, 50, 100], p.daily_limit, ' tin')}</select></label><label class="news-field">Độ mới của tin<select name="freshness_hours">${options([24, 48, 168], p.freshness_hours, ' giờ')}</select></label><label class="news-field">Khoảng cách giữa các lượt<select name="interval_minutes">${options([15, 30, 60, 360, 1440], p.interval_minutes, ' phút')}</select></label></div>
   <label class="news-enable"><input type="checkbox" name="enabled" ${p.enabled ? 'checked' : ''}>Bật gửi bản tin qua Telegram</label>
-  <p class="news-help">Lịch nhận có hiệu lực khi worker chạy. Gói Vercel Hobby đang có lịch dự phòng hằng ngày. Dùng Supabase Cron để quét mỗi 15 phút.</p>
+  <p class="news-help">Lịch quét Supabase Cron: đầu mỗi giờ (16:00, 17:00, 18:00…). Giờ nhận Telegram được xét khi worker chạy; các mốc giữa giờ có thể được xử lý ở đầu giờ kế tiếp.</p>
   <div class="button-row"><button class="btn primary" type="submit">Lưu sở thích</button><span id="news-save-status" role="status" aria-live="polite"></span></div></form>
-  <section class="news-inbox"><div class="panel-heading"><h2>Tin phù hợp</h2><span>${inbox.articles.length} tin hiển thị</span></div><p class="news-help">${esc(inbox.scope)} Đã xét ${inbox.candidates_scanned} mục gần nhất.${inbox.capped ? ' Kho có thể còn tin ngoài giới hạn xét 2.000 mục.' : ''}</p>${inbox.articles.length ? inbox.articles.map((article) => `<article class="news-card"><div class="news-meta">${esc(article.source_name)} · ${esc(article.language.toUpperCase())} · ${new Date(article.published_at).toLocaleString('vi-VN')}</div><h3><a href="${esc(article.url)}" target="_blank" rel="noopener noreferrer">${esc(article.title)}</a></h3><p>${esc(article.summary)}</p><small>Khớp ${esc(article.matched_topics.join(', '))}</small></article>`).join('') : '<div class="empty"><h3>Chưa có tin khớp sở thích</h3><p>Lưu chủ đề và từ khóa, sau đó chọn Quét nguồn ngay.</p></div>'}</section></section>
+  ${inboxMarkup(inbox)}<p id="news-auto-refresh-status" class="news-help" role="status">Web tự làm mới sau các lượt quét đầu giờ và khi bạn quay lại tab.</p></section>
   <aside class="personal-news-aside"><section class="panel news-account"><h2>Tài khoản của bạn</h2><p class="news-account-email">${esc(account.email || 'Chế độ local · một người dùng')}</p><form id="account-form"><label class="news-field" for="account-name">Tên hiển thị<input id="account-name" name="display_name" value="${esc(account.display_name)}" required maxlength="80" autocomplete="nickname"></label><button class="btn" type="submit">Lưu tên hiển thị</button></form>${account.mode === 'supabase' ? `<details class="news-account-details"><summary>Mã tài khoản</summary><code>${esc(account.id)}</code><p class="news-help">Email dùng để đăng nhập. Mã này xác định tài khoản và dữ liệu của bạn, kể cả khi đổi tên hiển thị.</p></details>` : '<p class="news-help">Bản local dùng chung một kho dữ liệu. Dùng bản Vercel có đăng nhập để tách tài khoản cho nhiều người.</p>'}</section><section class="panel"><h2>Telegram</h2><p>${connection.connected ? 'Đã liên kết tài khoản Telegram.' : connection.configured ? 'Bot sẵn sàng để liên kết.' : 'Chờ cấu hình bot trên máy chủ.'}</p><div class="news-action-stack"><button class="btn" id="telegram-connect">${connection.connected ? 'Liên kết lại' : 'Kết nối Telegram'}</button>${connection.connected ? '<button class="btn" id="telegram-send">Gửi tin phù hợp ngay</button><button class="card-action" id="telegram-disconnect">Ngắt kết nối</button>' : ''}</div><div id="telegram-link" role="status" aria-live="polite"></div><p class="news-help">Liên kết này chỉ dành cho tài khoản đang đăng nhập. Mỗi tin gửi có hai phần VI và EN, thời gian và link nguồn. Gửi /stop cho bot để dừng nhận tin.</p></section>
-  <section class="panel"><h2>Độ phủ nguồn</h2>${last ? `<p>Quét gần nhất ${new Date(last.checked_at).toLocaleString('vi-VN')}</p><p>${last.queries_completed}/${last.query_count} truy vấn trong lượt gần nhất.</p><ul class="news-source-health">${last.reports.map((report) => `<li>${esc(report.source)}<span>${report.status === 'ok' ? `${report.fetched} mục` : esc(report.error || 'Kết quả một phần')}</span></li>`).join('')}</ul>` : '<p>Chưa có báo cáo từ worker.</p>'}<p class="news-help">Theo dõi RSS và API công khai. Nguồn có thể trả thiếu tin, giới hạn truy cập hoặc lỗi. Mỗi lượt luân phiên một phần truy vấn để nằm trong thời gian xử lý.</p></section>
-  <section class="panel"><h2>Lịch sử gửi</h2>${inbox.deliveries.length ? `<ul class="news-source-health">${inbox.deliveries.map((row) => `<li><strong>${esc(row.title)}</strong><span>${esc(statusLabels[row.status] || row.status)}${row.error ? ` · ${esc(row.error)}` : ''}</span>${['failed', 'uncertain'].includes(row.status) ? `<button class="card-action" data-retry-delivery="${esc(row.id)}" data-uncertain="${row.status === 'uncertain'}">Thử gửi lại</button>` : ''}</li>`).join('')}</ul>` : '<p>Các lượt gửi sẽ xuất hiện ở đây.</p>'}</section></aside></div>`;
+  ${collectionMarkup(last)}
+  ${deliveryMarkup(inbox)}</aside></div>`;
 }
 export function bindPersonalized({ api, render, busy, waitJob, toast }) {
   const form = document.querySelector('#news-preferences');
@@ -89,22 +99,7 @@ export function bindPersonalized({ api, render, busy, waitJob, toast }) {
       toast('Đã lưu tên hiển thị.');
     });
   };
-  document.querySelectorAll('[data-retry-delivery]').forEach((button) => {
-    button.onclick = () =>
-      busy(button, async () => {
-        const uncertain = button.dataset.uncertain === 'true';
-        if (
-          uncertain &&
-          !window.confirm('Lượt trước có thể đã đến Telegram. Bạn đã kiểm tra và vẫn muốn gửi lại?')
-        )
-          return;
-        await api(`/news/deliveries/${button.dataset.retryDelivery}/retry`, 'POST', {
-          confirmed: uncertain,
-        });
-        await render();
-        toast('Đã đưa tin vào hàng đợi thử lại.');
-      });
-  });
+  bindDeliveryRetries({ api, render, busy, toast });
   form.onsubmit = (event) => {
     event.preventDefault();
     busy(form.querySelector('[type="submit"]'), async () => {
@@ -175,4 +170,46 @@ export function bindPersonalized({ api, render, busy, waitJob, toast }) {
         await render();
         toast('Đã ngắt Telegram và dừng gửi tin.');
       });
+}
+
+function bindDeliveryRetries({ api, render, busy, toast }) {
+  document.querySelectorAll('[data-retry-delivery]').forEach((button) => {
+    button.onclick = () =>
+      busy(button, async () => {
+        const uncertain = button.dataset.uncertain === 'true';
+        if (
+          uncertain &&
+          !window.confirm('Lượt trước có thể đã đến Telegram. Bạn đã kiểm tra và vẫn muốn gửi lại?')
+        )
+          return;
+        await api(`/news/deliveries/${button.dataset.retryDelivery}/retry`, 'POST', {
+          confirmed: uncertain,
+        });
+        await render();
+        toast('Đã đưa tin vào hàng đợi thử lại.');
+      });
+  });
+}
+
+export async function refreshPersonalized({ api, render, busy, toast, active = () => true }) {
+  const root = document.querySelector('.personal-news-layout');
+  if (!root) return;
+  const [status, inbox] = await Promise.all([api('/news/preferences'), api('/news/inbox')]);
+  if (!active() || !root.isConnected || root !== document.querySelector('.personal-news-layout'))
+    return;
+  for (const [selector, html] of [
+    ['.news-inbox', inboxMarkup(inbox)],
+    ['#news-source-report', collectionMarkup(status.collection)],
+    ['#news-delivery-history', deliveryMarkup(inbox)],
+  ]) {
+    const old = document.querySelector(selector);
+    if (!old) continue;
+    const template = document.createElement('template');
+    template.innerHTML = html;
+    old.replaceWith(template.content);
+  }
+  bindDeliveryRetries({ api, render, busy, toast });
+  const note = document.querySelector('#news-auto-refresh-status');
+  if (note)
+    note.textContent = `Đã làm mới danh sách lúc ${new Date().toLocaleTimeString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' })}.`;
 }

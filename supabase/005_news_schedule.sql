@@ -11,7 +11,7 @@ begin
     raise exception 'Add system01_app_url and system01_cron_secret in Supabase Vault first.';
   end if;
 end; $$;
-select cron.schedule('system01-personal-news','*/15 * * * *',
+select cron.schedule('system01-personal-news','0 * * * *',
   $job$
     select net.http_get(
       url:=(select decrypted_secret from vault.decrypted_secrets where name='system01_app_url' limit 1)||'/api/cron',
