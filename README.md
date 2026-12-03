@@ -43,7 +43,7 @@ Telegram đăng ký tên lệnh bằng chữ thường; bot cũng nhận `/Start
 | Lệnh | Hành vi |
 | --- | --- |
 | `/start` | Hiện các nút điều khiển và cấu hình hiện tại. Tài khoản chưa liên kết được hướng dẫn mở web. |
-| `/capnhat` | Quét nguồn và gửi ngay các tin phù hợp chưa gửi, vẫn tuân hạn mức 24 giờ. |
+| `/capnhat` | Hiện ba nút Kinh tế và thế giới, Tin tức công nghệ, Repo và kiến thức công nghệ mới. Chọn nhóm để quét và gửi ngay, vẫn tuân hạn mức 24 giờ. |
 | `/settime` | Hiện giờ mẫu và chờ nhập giờ. `/settime 07:00,12:00,18:00` đặt tối đa 4 giờ mỗi ngày theo Việt Nam UTC+7. |
 | `/settime off` | Trở lại khoảng cách giữa các lượt đã chọn trên web. |
 | `/field` | Chọn Thế giới, AI, Công nghệ, Kinh tế hoặc nhập từ khóa riêng, ví dụ `/field quản lý dự án`. Lấy một lượt riêng và giữ sở thích thường ngày. |
@@ -55,6 +55,13 @@ Cron mỗi 15 phút xét các mốc đã tới, nên không đảm bảo gửi �
 Gửi `/start` để xem lịch đang có hiệu lực. Bot có nút màu xanh lá/xanh dương trên
 client hỗ trợ `KeyboardButton.style`; màu chữ và màu nền tin nhắn do Telegram quản lý.
 Tiêu đề được in đậm, mỗi ngôn ngữ có cờ riêng, nguồn và giờ bài viết dùng UTC+7.
+
+Menu cập nhật nhận cả `/capnhat 1`, `/capnhat 2`, `/capnhat 3` tương ứng ba nhóm.
+Nhóm kinh tế/thế giới không tìm repo. Nhóm tin công nghệ lọc các bài có dấu hiệu
+hướng dẫn/nghiên cứu và repo sang nhóm kiến thức. Nhóm kiến thức ưu tiên truy vấn
+GitHub cùng các từ khóa hướng dẫn, paper, harness, framework và nguồn arXiv AI.
+Phân loại dựa trên metadata và từ khóa, nên có thể còn nhầm các bài có nội dung
+hỗn hợp. Các lượt chọn nhóm không thay đổi sở thích và lịch nhận tự động đã lưu.
 
 Yêu cầu lấy tin được ghi bền vững trước khi phản hồi webhook. Vercel dùng `waitUntil`
 để xử lý ngay; nếu chưa bắt đầu được, Cron sẽ xử lý yêu cầu còn chờ. Mỗi tài khoản

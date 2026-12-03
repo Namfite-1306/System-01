@@ -4,7 +4,13 @@ import { Store } from '../lib/store.mjs';
 import { Studio } from '../lib/service.mjs';
 import { NewsDatabase } from '../lib/news-database.mjs';
 import { PersonalNews, receiveTelegram } from '../lib/news-service.mjs';
-import { DEFAULT_NEWS, validatePreferences } from '../lib/personalization.mjs';
+import {
+  DEFAULT_NEWS,
+  UPDATE_GROUPS,
+  groupPreferences,
+  rankNews,
+  validatePreferences,
+} from '../lib/personalization.mjs';
 import { nextNewsRun } from '../lib/news-schedule.mjs';
 import { parseBotCommand, MAIN_KEYBOARD } from '../lib/telegram-commands.mjs';
 import { Telegram, messageHTML } from '../lib/telegram.mjs';
@@ -191,4 +197,100 @@ test('Manual news request sends while automatic is paused, honors daily cap, and
   } finally {
     store.close();
   }
+});
+
+test('Update menu waits for group selection, dispatches that group and preserves daily preferences', async () => {
+  const store = new Store({ path: ':memory:' });
+  const db = new NewsDatabase({ store });
+  const replies = [],
+    owners = [];
+  const ctx = {
+    db,
+    telegram: {
+      send: async (chat, text, extra) => {
+        replies.push({ text, extra });
+        return {};
+      },
+    },
+    dispatch: (owner) => owners.push(owner),
+  };
+  try {
+    await db.put('news_telegram_links', { owner_id: 'alice', chat_id: 10 });
+    await db.put('news_subscriptions', { owner_id: 'alice', settings: DEFAULT_NEWS });
+    const message = (text) => ({ chat: { id: 10, type: 'private' }, text });
+    await receiveTelegram({ update_id: 300, message: message('/Capnhat') }, ctx);
+    assert.equal((await db.read('news_bot_requests')).length, 0);
+    assert.equal(replies[0].extra.reply_markup.keyboard.length, 4);
+    await receiveTelegram(
+      { update_id: 301, message: message(UPDATE_GROUPS.technology_learning.label) },
+      ctx,
+    );
+    const [request] = await db.read('news_bot_requests');
+    assert.equal(request.settings.update_group, 'technology_learning');
+    assert.ok(request.settings.github_queries.length > 0);
+    assert.deepEqual(owners, ['alice']);
+    assert.equal(
+      (await db.read('news_subscriptions', { owner_id: 'alice' }))[0].settings.update_group,
+      'all',
+    );
+  } finally {
+    store.close();
+  }
+});
+
+test('Three update groups separate world/economy, technology news, and learning/repositories', () => {
+  const base = { summary: '', language: 'en', published_at: new Date().toISOString() };
+  const items = [
+    {
+      ...base,
+      id: 'world',
+      url: 'https://example.test/world',
+      title: 'International election results',
+      topic: 'Thế giới',
+    },
+    {
+      ...base,
+      id: 'business',
+      url: 'https://example.test/business',
+      title: 'Markets and trade',
+      topic: 'Kinh tế',
+    },
+    {
+      ...base,
+      id: 'tech',
+      url: 'https://example.test/tech',
+      title: 'Chip company announces new products',
+      topic: 'Công nghệ',
+    },
+    {
+      ...base,
+      id: 'repo',
+      url: 'https://github.com/example/agent',
+      title: 'AI agent project',
+      topic: 'GitHub',
+      kind: 'repository',
+    },
+    {
+      ...base,
+      id: 'guide',
+      url: 'https://example.test/guide',
+      title: 'Agent harness tutorial',
+      topic: 'AI',
+    },
+    {
+      ...base,
+      id: 'research',
+      url: 'https://example.test/paper',
+      title: 'Reasoning model experiments',
+      topic: 'AI',
+      source_id: 'arxiv-ai',
+    },
+  ];
+  const ids = (group) =>
+    rankNews(items, groupPreferences(DEFAULT_NEWS, group))
+      .map((x) => x.id)
+      .sort();
+  assert.deepEqual(ids('economy_world'), ['business', 'world']);
+  assert.deepEqual(ids('technology_news'), ['tech']);
+  assert.deepEqual(ids('technology_learning'), ['guide', 'repo', 'research']);
 });
