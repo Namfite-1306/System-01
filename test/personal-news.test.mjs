@@ -81,6 +81,8 @@ test('GitHub search fixes the API host, searches new public repos and reports pa
               html_url: 'https://github.com/org/tools',
               full_name: 'org/tools',
               description: 'AI agent tools',
+              topics: ['ai-agents', 'developer-tools'],
+              language: 'TypeScript',
               created_at: '2026-12-01T00:00:00Z',
             },
             { html_url: 'https://evil.test/repo', full_name: 'wrong' },
@@ -92,6 +94,9 @@ test('GitHub search fixes the API host, searches new public repos and reports pa
   assert.equal(result.partial, true);
   assert.equal(result.articles.length, 1);
   assert.equal(result.articles[0].kind, 'repository');
+  assert.equal(result.articles[0].repository_description, 'AI agent tools');
+  assert.deepEqual(result.articles[0].repository_topics, ['ai-agents', 'developer-tools']);
+  assert.equal(result.articles[0].repository_language, 'TypeScript');
 });
 
 test('Discovery rotates queries and imports items while one source fails', async () => {

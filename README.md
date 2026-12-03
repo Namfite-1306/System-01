@@ -31,6 +31,27 @@ lọc repo công khai tạo trong 30 ngày gần đây, loại fork và repo đ�
 5. Chọn giới hạn tin mỗi lượt và trong 24 giờ. Chọn **Quét nguồn ngay** để lấy tin
    theo sở thích, hoặc **Gửi tin phù hợp ngay** sau khi liên kết và bật nhận tin.
 
+Thông báo repo GitHub có ba mục **Tên / Làm gì / Lĩnh vực**, kèm bản tiếng Anh
+**Name / What it does / Field**. Tên `owner/repository` giữ nguyên. Mô tả riêng và
+topics được lưu từ GitHub để phần mục đích không bị trộn chuỗi tag. Khi không có
+AI, lĩnh vực được suy ra từ topics và từ khóa nguồn; thiếu bằng chứng thì ghi
+chưa xác định. Repo đã lưu từ trước vẫn hiển thị theo bố cục mới, dùng metadata
+cũ nếu chưa được thu thập lại. Tin đã gửi không tự sửa và không tự gửi lại.
+
+### Thêm người dùng
+
+Mỗi người đăng ký tài khoản riêng trên web, chọn chủ đề/từ khóa, loại trừ, mô tả
+công việc và giờ nhận của mình. Người có nhu cầu ngoài các chủ đề mẫu có thể dùng
+từ khóa riêng theo từng ngôn ngữ và lệnh `/field <từ khóa>`. Bỏ các chủ đề và từ
+khóa GitHub mặc định nếu không muốn nhận các nhóm đó.
+Mỗi người chọn Kết nối Telegram trong tài khoản của họ và dùng liên kết Start
+riêng để ghép chat cá nhân. Mọi người dùng chung bot hiện tại; không cần tạo bot
+hay cung cấp token riêng. Một chat Telegram liên kết với một tài khoản web.
+RLS giới hạn đọc/ghi sở thích và lịch sử theo owner_id, webhook tra chủ sở hữu
+từ chat_id. Các nút nhóm tin trong `/capnhat` dùng chung cho mọi người, còn sở
+thích và lịch tự động vẫn riêng. Hạn mức nguồn, dịch và năng lực worker được
+chia sẻ, nên nhiều tài khoản có thể phải chờ thêm lượt xử lý.
+
 ### Nút và lệnh Telegram
 
 Chạy thêm `supabase/006_telegram_commands.sql` sau migration 004, trước khi deploy
