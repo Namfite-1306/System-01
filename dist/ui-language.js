@@ -71,7 +71,10 @@ export function translateUI(text) {
       .replace('mới nhất trước', 'newest first')
       .replace('đã lưu', 'saved');
   if (!translated && /^.+ · \d{2}\/\d{2}\/\d{4} · \d+ nguồn$/.test(trimmed))
-    translated = trimmed.replace(/(\d+) nguồn$/, (_, count) => count + (count === '1' ? ' source' : ' sources'));
+    translated = trimmed.replace(
+      /(\d+) nguồn$/,
+      (_, count) => count + (count === '1' ? ' source' : ' sources'),
+    );
   if (!translated) return text;
   translated = translated.replace(
     / · (Cơ bản|Trung cấp|Nâng cao)$/,

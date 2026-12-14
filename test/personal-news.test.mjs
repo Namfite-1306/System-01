@@ -21,6 +21,123 @@ const article = (id, overrides = {}) => ({
   is_demo: false,
   ...overrides,
 });
+
+test('Legacy short intervals become hourly; stored odd-minute times round up, new ones are rejected', () => {
+  for (const interval_minutes of [15, 30, 60])
+    assert.equal(validatePreferences({ ...DEFAULT_NEWS, interval_minutes }).interval_minutes, 60);
+  // Saved before the whole-hour rule: rounded up so the account keeps working.
+  assert.deepEqual(
+    validatePreferences({ ...DEFAULT_NEWS, receive_times: ['07:30', '08:00', '23:30', '18:01'] })
+      .receive_times,
+    ['00:00', '08:00', '19:00'],
+  );
+  // New input from the web or /settime must already be whole hours.
+  for (const time of ['07:30', '18:01'])
+    assert.throws(
+      () => validatePreferences({ ...DEFAULT_NEWS, receive_times: [time] }, { strictTimes: true }),
+      /HH:00.*07:00/,
+    );
+  assert.throws(() => validatePreferences({ ...DEFAULT_NEWS, receive_times: ['24:00'] }), /HH:00/);
+  assert.deepEqual(
+    validatePreferences({ ...DEFAULT_NEWS, receive_times: ['23:00', '00:00'] }).receive_times,
+    ['00:00', '23:00'],
+  );
+});
+
+test('An account saved with a legacy 07:30 time can still open settings and gets 08:00', async (t) => {
+  const store = new Store({ path: ':memory:' });
+  t.after(() => store.close());
+  const db = new NewsDatabase({ store });
+  await db.put('news_subscriptions', {
+    owner_id: 'local',
+    settings: { ...DEFAULT_NEWS, receive_times: ['07:30'] },
+    next_run_at: new Date().toISOString(),
+  });
+  const news = new PersonalNews({ studio: new Studio(store), db, env: {} });
+  const status = await news.status();
+  assert.deepEqual(status.preferences.receive_times, ['08:00']);
+  // Saving an unrelated field keeps working; a new odd-minute time is refused.
+  assert.equal((await news.save({ max_items: 3 })).preferences.max_items, 3);
+  await assert.rejects(news.save({ receive_times: ['09:15'] }), /HH:00/);
+});
+
+test('Enqueue bounds duplicate history to freshness plus margin and still blocks duplicate titles', async (t) => {
+  const store = new Store({ path: ':memory:' });
+  t.after(() => store.close());
+  const db = new NewsDatabase({ store });
+  const news = new PersonalNews({ studio: new Studio(store), db, env: {} });
+  const recent = article('recent');
+  await store.put('article', recent);
+  await db.put('news_deliveries', {
+    id: 'recent-copy',
+    owner_id: 'local',
+    item_key: 'other-url',
+    article: recent,
+    status: 'sent',
+    created_at: fixtureTime,
+  });
+  const old = new Date(Date.now() - 73 * 3600000).toISOString();
+  await db.put('news_deliveries', {
+    id: 'old',
+    owner_id: 'local',
+    article: article('old'),
+    status: 'sent',
+    created_at: old,
+  });
+  const originalRead = db.read.bind(db);
+  let history;
+  t.mock.method(db, 'read', async (table, filters, limit, bounds) => {
+    const result = await originalRead(table, filters, limit, bounds);
+    if (table === 'news_deliveries') {
+      assert.ok(bounds.gte.created_at);
+      history = result;
+    }
+    return result;
+  });
+  assert.equal(await news.enqueue('local', DEFAULT_NEWS), 0);
+  assert.deepEqual(
+    history.map((r) => r.id),
+    ['recent-copy'],
+  );
+  await store.remove('news_deliveries', 'recent-copy');
+  assert.equal(await news.enqueue('local', DEFAULT_NEWS), 1);
+  assert.equal(await news.enqueue('local', DEFAULT_NEWS), 0);
+});
+
+test('Retention removes only expired final records, once a day in SQLite', async (t) => {
+  const store = new Store({ path: ':memory:' });
+  t.after(() => store.close());
+  const db = new NewsDatabase({ store });
+  const clock = Date.now();
+  const ago = (days) => new Date(clock - days * 86400000).toISOString();
+  for (const status of ['sent', 'failed', 'uncertain', 'pending', 'retry', 'preparing', 'sending'])
+    await db.put('news_deliveries', { id: status, status, created_at: ago(31) });
+  await db.put('news_deliveries', { id: 'recent', status: 'sent', created_at: ago(29) });
+  for (const status of ['done', 'failed', 'pending', 'running'])
+    await db.put('news_bot_requests', { id: status, status, created_at: ago(31) });
+  await db.put('news_bot_requests', { id: 'recent', status: 'done', created_at: ago(29) });
+  await db.put('news_telegram_updates', { id: 'old', processed_at: ago(8) });
+  await db.put('news_telegram_updates', { id: 'recent', processed_at: ago(6) });
+  assert.equal((await db.rpc('news_cleanup')).deleted, 6);
+  assert.deepEqual((await db.read('news_deliveries')).map((r) => r.id).sort(), [
+    'pending',
+    'preparing',
+    'recent',
+    'retry',
+    'sending',
+  ]);
+  assert.deepEqual((await db.read('news_bot_requests')).map((r) => r.id).sort(), [
+    'pending',
+    'recent',
+    'running',
+  ]);
+  assert.deepEqual(
+    (await db.read('news_telegram_updates')).map((r) => r.id),
+    ['recent'],
+  );
+  assert.equal((await db.cleanup(clock + 1000)).skipped, true);
+  assert.equal((await db.cleanup(clock + 2 * 86400000)).deleted, 3);
+});
 test('Preferences distinguish users, all terms, exclusions, freshness and exact duplicate headlines', () => {
   const items = [
     article('ai'),

@@ -39,6 +39,28 @@ test('Daily Vietnam schedule validates, crosses midnight, and preserves Telegram
   }
 });
 
+test('Settime rejects odd minutes without replacing the current schedule', async (t) => {
+  const store = new Store({ path: ':memory:' });
+  t.after(() => store.close());
+  const db = new NewsDatabase({ store });
+  await db.put('news_telegram_links', { owner_id: 'alice', chat_id: 123 });
+  await db.put('news_subscriptions', {
+    owner_id: 'alice',
+    settings: { ...DEFAULT_NEWS, receive_times: ['07:00'] },
+  });
+  const messages = [];
+  await receiveTelegram(
+    { update_id: 9001, message: { chat: { id: 123, type: 'private' }, text: '/settime 07:30' } },
+    { db, telegram: { send: async (_, text) => messages.push(text) } },
+  );
+  assert.match(messages[0], /HH:00/);
+  assert.match(messages[0], /07:00/);
+  assert.deepEqual(
+    (await db.read('news_subscriptions', { owner_id: 'alice' }))[0].settings.receive_times,
+    ['07:00'],
+  );
+});
+
 test('Bot buttons and slash commands handle mixed case; messages keep formatting and UTC+7', async () => {
   assert.equal(parseBotCommand('/Capnhat@Test_bot').name, 'capnhat');
   assert.equal(parseBotCommand('🕒 /Settime 07:00').argument, '07:00');

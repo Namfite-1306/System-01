@@ -121,7 +121,26 @@ test('Hosted API validates users and isolates workspaces through owner filters a
   assert.equal((await request('/api/state')).status, 401);
   assert.equal((await request('/api/state', 'invalid')).status, 401);
   assert.equal((await request('/api/cron')).status, 401);
+  const beforeNormal = calls.length;
+  assert.equal((await request('/api/health', 'token-a')).status, 200);
+  assert.equal(calls.length, beforeNormal, 'normal requests must not read sources/profile');
   const meA = await request('/api/me', 'token-a');
+  assert.ok(
+    [...records.values()].some(
+      (r) => r.owner_id === users['token-a'].id && r.kind === 'profile' && r.id === 'personal',
+    ),
+  );
+  const beforeReturningUser = calls.length;
+  await request('/api/me', 'token-a');
+  assert.ok(
+    calls
+      .slice(beforeReturningUser)
+      .every(({ url }) => url.searchParams.get('kind') === 'eq.profile'),
+    'returning users must not repeat source initialization',
+  );
+  assert.ok(
+    [...records.values()].some((r) => r.owner_id === users['token-a'].id && r.kind === 'source'),
+  );
   assert.equal(meA.data.id, users['token-a'].id);
   assert.equal(meA.data.email, users['token-a'].email);
   assert.equal(

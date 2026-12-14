@@ -110,12 +110,19 @@ gửi lại bằng `/capnhat` mà không gửi lại bài cũ.
 Để quét vào đầu mỗi giờ (`0 * * * *`), thêm hai secret
 `system01_app_url` và `system01_cron_secret` trong Supabase Vault, dùng URL web và
 giá trị CRON_SECRET của Vercel. Sau đó chạy `supabase/005_news_schedule.sql`.
-Worker dùng khóa để tránh hai lượt chạy chồng nhau. Mỗi lượt tối đa 100 subscription
-đang bật, tối đa 8 truy vấn Google News hoặc GitHub và 10 lượt gửi trong thời gian
-còn lại. Lượt gửi mới ở trạng thái chờ được xử lý tiếp trong các lần chạy sau.
+Worker dùng khóa để tránh hai lượt chạy chồng nhau. Worker đọc các đăng ký đến hạn
+theo từng trang 100 tài khoản, không còn giới hạn tổng 100 tài khoản/lượt. Khi hết
+ngân sách thời gian, báo cáo trả `deferred` và ghi log số đăng ký còn chờ lượt sau.
+Mỗi lượt tối đa 8 truy vấn Google News hoặc GitHub và 10 lượt gửi trong thời gian còn lại. Lượt gửi mới ở trạng thái chờ được xử lý tiếp trong các lần chạy sau.
 Tần suất nhận thực tế phụ thuộc lịch worker, số tài khoản, thời gian dịch và hạn mức.
-Ở local, `INGEST_INTERVAL_MINUTES=60` bật lịch quét đầu mỗi giờ khi Node đang chạy.
-Các giá trị cũ >=15 cũng bật lịch đầu giờ. `0` tiếp tục tắt quét local.
+Lịch nhận được tính từ đầu giờ Cron kích hoạt, không cộng thêm thời gian thu thập.
+Khoảng 60/360/1440 phút tương ứng 1/6/24 giờ. Giá trị cũ 15 hoặc 30 phút được
+quy đổi thành 60 phút; giờ nhận cố định chỉ nhận HH:00 (ví dụ 07:00, 18:00, UTC+7).
+Yêu cầu Telegram còn chờ được xử lý trước, tối đa 60 giây; tin vào hàng đợi gửi chung
+để phần thu thập và gửi định kỳ vẫn chạy. Toàn bộ lượt giới hạn 270 giây.
+Ở local, `INGEST_INTERVAL_MINUTES=0` tắt lịch; bất kỳ giá trị >=15 (kể cả 15, 30,
+360) đều bật chu kỳ **mỗi giờ vào phút 00** khi Node đang chạy. Đây là ngưỡng bật
+lịch cũ để tương thích, không phải khoảng thời gian thực tế.
 
 ### Đổi lịch đã cài sang mỗi giờ
 
@@ -262,7 +269,7 @@ Docker chưa được cài hoặc xác nhận trên máy trong lần build này.
 6. Chạy thử rồi publish/activate workflow. Lịch là mỗi giờ, múi giờ Asia/Ho_Chi_Minh. Workflow gọi `http://studio:4318/api/ingest`; API trả job id và xử lý nền, xem kết quả trên dashboard.
 7. Workflow `02-create-case-api.json` cung cấp webhook tạo case. Cấu hình credential Header Auth riêng cho Webhook vào và credential studio cho HTTP Request ra. POST JSON `{"event_id":"...","mode":"template"}` hoặc `"ai"`. Response 202 chứa job id; kiểm tra `/api/jobs/{id}`.
 
-Nếu chỉ chạy n8n trong Docker còn Node trên Windows, đổi host trong HTTP Request thành `http://host.docker.internal:4318`, đặt HOST phù hợp và token. Cấu hình firewall theo môi trường của bạn; không tắt kiểm tra token. Image n8n `latest` tiện cho local; ghim version đã kiểm tra trước khi triển khai lâu dài. Workflow JSON chưa được import/kiểm thử trên n8n thực tế.
+Nếu chỉ chạy n8n trong Docker còn Node trên Windows, đổi host trong HTTP Request thành `http://host.docker.internal:4318`, đặt HOST phù hợp và token. Cấu hình firewall theo môi trường của bạn; không tắt kiểm tra token. Image n8n đã ghim `2.50.11` ([release chính thức](https://github.com/n8n-io/n8n/releases/tag/n8n%402.50.11)); bản này chưa được chạy trên máy hiện tại. Workflow JSON chưa được import/kiểm thử trên n8n thực tế.
 
 ## Quy trình làm việc
 
@@ -383,3 +390,51 @@ Overlay không nhận pointer events, không đọc được bởi trình đọc
 Nút VI/EN (biểu tượng 文) trên topbar chuyển ngôn ngữ giao diện và ghi nhớ bằng localStorage studio-ui-language. Đây là thiết lập giao diện, độc lập với ngôn ngữ nguồn báo và ngôn ngữ tạo case trong hồ sơ học tập. Từ điển UI nằm trong dist/ui-messages.js; dist/ui-language.js cập nhật nhãn, placeholder, aria-label và các thông báo UI được khai báo sau mỗi lần render. Nội dung báo, tiêu đề/nội dung bản nháp, nội dung case và hồ sơ công ty được giữ nguyên. Việc chuyển ngôn ngữ không gửi tài liệu tới dịch vụ dịch, không gọi AI, không tải lại trang và không ghi dữ liệu vào backend.
 
 Các giá trị biểu mẫu và option được giữ nguyên khi chỉ đổi nhãn hiển thị, tránh đổi logic lọc/lưu hồ sơ. Giao diện thay đổi cả html lang và định dạng ngày cho các lần render tiếp theo. Chuỗi mới cần bổ sung vào từ điển; thông báo từ nhà cung cấp hoặc nội dung phân tích do người dùng/AI tạo không được tự động dịch.
+
+
+## Migrations to run
+
+Sau khi đã áp dụng các migration 003–008, chạy toàn bộ
+[`supabase/009_news_retention.sql`](supabase/009_news_retention.sql) trong Supabase
+**SQL Editor → Database**. Không sửa hoặc chạy lại migration cũ chỉ vì cập nhật này.
+009 có thể chạy lại: tạo index, thay thế RPC `news_cleanup()` với `security definer`,
+`search_path=''`, chỉ cấp EXECUTE cho `service_role`, và cập nhật job cùng tên.
+
+Job `system01-news-retention` chạy hằng ngày 20:15 UTC, tức 03:15 hôm sau ở Việt Nam.
+Nó xóa lượt gửi đã kết thúc (`sent`, `failed`, `uncertain`) quá 30 ngày, Telegram update
+quá 7 ngày và yêu cầu bot `done`/`failed` quá 30 ngày. Giữ các hàng đợi còn hoạt động.
+SQLite dùng cùng quy tắc vào cuối chu kỳ, tối đa một lần mỗi ngày. Lịch sử chống trùng
+chỉ đọc trong khoảng `freshness_hours + 24` giờ; khóa duy nhất vẫn ngăn chèn trùng URL.
+
+Kiểm tra trong **Integrations → Cron** hoặc chạy truy vấn chỉ đọc sau:
+
+```sql
+select jobname, schedule, active
+from cron.job
+where jobname in ('system01-personal-news', 'system01-news-retention');
+```
+
+`system01-personal-news` phải active với lịch `0 * * * *`; job retention cũng phải active.
+Sau khi đưa mã lên Vercel, kiểm tra log `/api/cron` và `deferred` để biết còn tài khoản
+chờ hay không. Giới hạn 10 lượt gửi/chu kỳ vẫn áp dụng; tải lớn cần nâng ngân sách worker.
+
+## Verification status
+
+Đợt kiểm tra 14/12/2026:
+
+- Trước sửa: 41/41 test đạt, cú pháp đạt; format báo 3 file. Sau sửa chạy lại bộ test,
+  **52/52 test đạt**, kiểm tra cú pháp 57 file, Prettier và build frontend đều đạt.
+- Có kiểm thử lịch 25 chu kỳ với độ trễ thu thập 70–130 giây; lịch 1/6/24 giờ,
+  fallback Telegram bị treo, 225 tài khoản, phân trang Supabase giả lập, giữ/xóa lịch sử,
+  bootstrap tài khoản mới và request sai Origin/Host/URI. Test không gửi Telegram thật.
+- Migration 009 đã chạy hai lần trong PostgreSQL nhúng PGlite: kiểm tra quyền EXECUTE,
+  search_path, xóa đúng trạng thái và giữ hàng đang chờ. `cron.schedule` được giả lập;
+  chưa chạy migration hay extension pg_cron trên Supabase production trong đợt này.
+- Chrome headless: lựa chọn lịch chỉ còn 60/360/1440 phút, mặc định 60; viewport
+  1280 và 390 px không tràn ngang hoặc lỗi JavaScript.
+- Hai file `workflows/*.json` parse hợp lệ; chạy `scripts/build-workflows.mjs` tái tạo
+  giống hệt từng byte. Chưa import/chạy workflow trong n8n thật.
+- Không tìm thấy Docker CLI trên máy, nên chưa chạy `docker compose build` hay container.
+  n8n đã ghim version trong `compose.yaml`; chưa kiểm chứng runtime phiên bản đó.
+- Không gọi OpenAI trả phí. `.env` không được đọc/sửa; các giá trị env trong
+  `vercel.json` và migration 002–008 được giữ nguyên. Chưa deploy thay đổi này.

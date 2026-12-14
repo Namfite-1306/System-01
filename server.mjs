@@ -81,14 +81,35 @@ export async function createServer(options = {}) {
       // The private API rejects cross-origin browser calls; n8n uses server-to-server auth.
       const origin = req.headers.origin;
       const localHost = req.headers.host;
+      let hostURL;
+      try {
+        if (!localHost || /[\s/@?#\\]/.test(localHost)) throw new Error();
+        hostURL = new URL(`http://${localHost}`);
+      } catch {
+        throw error('Host không hợp lệ', 400);
+      }
+      if (origin) {
+        let originURL;
+        try {
+          originURL = new URL(origin);
+        } catch {
+          throw error('Origin không được phép', 403);
+        }
+        if (!['http:', 'https:'].includes(originURL.protocol) || originURL.host !== localHost)
+          throw error('Origin không được phép', 403);
+      }
+      try {
+        decodeURIComponent(path);
+      } catch {
+        throw error('Đường dẫn không hợp lệ', 400);
+      }
       if (
         !token &&
         !options.authenticated &&
         !telegramWebhook &&
-        !['localhost', '127.0.0.1', '[::1]'].includes(new URL(`http://${localHost}`).hostname)
+        !['localhost', '127.0.0.1', '[::1]'].includes(hostURL.hostname)
       )
         throw error('Host không được phép', 403);
-      if (origin && new URL(origin).host !== localHost) throw error('Origin không được phép', 403);
       if (path === '/api/config' && method === 'GET') return json({ auth: 'local' });
       if (path.startsWith('/api/') && token && !telegramWebhook) {
         const given = (req.headers.authorization || '').replace(/^Bearer /, '');
@@ -159,6 +180,7 @@ export async function createServer(options = {}) {
       if (path === '/api/telegram/link' && method === 'DELETE')
         return json(await news.disconnect());
       if (path === '/api/state' && method === 'GET') {
+        if (options.skipInitialize) await studio.initialize();
         const kinds = ['event', 'source', 'case', 'analysis', 'job', 'ecosystem'];
         const values = await Promise.all(kinds.map((k) => store.all(k)));
         // Full job results remain at /api/jobs/:id; the dashboard needs only summaries.
