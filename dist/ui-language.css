@@ -2,11 +2,11 @@
   gap: 5px;
   flex-shrink: 0;
   min-width: 56px;
-  font-size: 11px;
+  font-size: 12px;
 }
 #ui-language-label {
   display: inline !important;
-  font-size: 13px;
+  font-size: 14px;
 }
 #ui-language-toggle > span:first-child {
   font-size: 14px;

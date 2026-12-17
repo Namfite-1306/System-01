@@ -1,0 +1,230 @@
+/* Navigation structure, touch targets and the mobile bottom tab bar.
+   Loaded last so it applies to both the classic and the Obsidian theme. */
+.sidebar button b,
+.sidebar summary b {
+  font-weight: inherit;
+}
+.tools-list {
+  display: contents;
+}
+.tools-menu > summary {
+  list-style: none;
+}
+.tools-menu > summary::-webkit-details-marker {
+  display: none;
+}
+.tools-menu > summary::after {
+  content: '▾';
+  margin-left: auto;
+  padding-left: 8px;
+}
+.tools-menu[open] > summary::after {
+  content: '▴';
+}
+.tools-menu.has-current > summary {
+  color: var(--ink);
+  font-weight: 600;
+}
+.sidebar summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+}
+
+/* Mouse targets of at least 32px; touch targets of 44px+ below. */
+.btn.small {
+  min-height: 36px;
+}
+.graph-navigation .btn.small {
+  min-width: 40px;
+  min-height: 40px;
+}
+.search-discovery > summary,
+.workspace-overview > summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+footer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+}
+.breadcrumb {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  color: inherit;
+  text-decoration: none;
+}
+.breadcrumb:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.separator {
+  padding: 0 8px;
+}
+
+@media (max-width: 650px) {
+  /* Thumb zone: the four main destinations sit in a fixed bottom bar. */
+  body {
+    padding-bottom: calc(80px + env(safe-area-inset-bottom));
+  }
+  .sidebar {
+    position: fixed;
+    inset: auto 0 0;
+    top: auto;
+    width: auto;
+    margin: 0;
+    z-index: 50;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 4px;
+    padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+    border: 1px solid var(--border);
+    border-bottom: 0;
+    border-radius: 16px 16px 0 0;
+    background: var(--surface, #fff);
+    box-shadow: 0 -8px 24px hsl(84 20% 4% / 0.18);
+  }
+  .sidebar .brand,
+  .sidebar .profile-mini {
+    display: none;
+  }
+  .sidebar nav,
+  .sidebar .sidebar-bottom {
+    display: contents;
+  }
+  .sidebar nav > button,
+  .sidebar .sidebar-bottom > button,
+  .sidebar .tools-menu > summary {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    min-height: 56px;
+    width: 100%;
+    margin: 0;
+    padding: 6px 2px;
+    border-radius: 12px;
+    font-size: 12px;
+    line-height: 1.2;
+    text-align: center;
+    white-space: normal;
+  }
+  .sidebar nav > button > span,
+  .sidebar .sidebar-bottom > button > span,
+  .sidebar .tools-menu > summary > span {
+    display: block;
+    font-size: 18px;
+    line-height: 1;
+  }
+  .sidebar .tools-menu > summary::after {
+    display: none;
+  }
+  .sidebar nav > button.active,
+  .sidebar .sidebar-bottom > button.active,
+  .sidebar .tools-menu.has-current > summary {
+    box-shadow: inset 0 3px 0 var(--green);
+  }
+  .sidebar i {
+    display: none;
+  }
+  .sidebar nav details,
+  .sidebar nav details[open] {
+    margin: 0;
+    min-width: 0;
+    flex: none;
+  }
+  /* The tools group opens as a sheet above the bar. */
+  .sidebar .tools-menu[open] > .tools-list {
+    position: fixed;
+    left: 8px;
+    right: 8px;
+    bottom: calc(80px + env(safe-area-inset-bottom));
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px;
+    padding: 8px;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background: var(--warm, #fff);
+    box-shadow:
+      0 4px 12px hsl(84 20% 4% / 0.25),
+      0 24px 40px hsl(84 20% 4% / 0.25);
+  }
+  .sidebar .tools-list > button {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 48px;
+    padding: 8px 12px;
+    font-size: 14px;
+    white-space: normal;
+    text-align: left;
+  }
+  .sidebar .tools-list > button > span {
+    display: inline;
+  }
+  /* Top bar controls become full touch targets. */
+  .theme-toggle {
+    width: 44px;
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .topbar {
+    min-height: 56px;
+  }
+  .btn,
+  .btn.small,
+  .tab,
+  .card-action,
+  .mode-tabs button,
+  main select,
+  main input:not([type='checkbox']):not([type='radio']),
+  .filter-options select {
+    min-height: 44px;
+  }
+  .bookmark {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .button-row,
+  .page-head .button-row {
+    gap: 8px;
+  }
+  /* Stack page-level actions full width; the primary action goes last,
+     nearest the thumb. */
+  .page-head > div:last-child:not(:first-child) {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    gap: 8px;
+  }
+  .page-head > div:last-child:not(:first-child) .btn {
+    width: 100%;
+  }
+  #toast {
+    bottom: calc(88px + env(safe-area-inset-bottom));
+  }
+  .work-mode .mode-tabs button,
+  .language-picker select,
+  .graph-navigation .btn.small,
+  .news-query-details > summary,
+  .app-shell footer a,
+  footer a {
+    min-height: 44px;
+  }
+  .graph-navigation .btn.small {
+    min-width: 44px;
+  }
+  footer a,
+  .news-query-details > summary {
+    display: inline-flex;
+    align-items: center;
+  }
+}

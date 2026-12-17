@@ -47,6 +47,7 @@ export const messages = {
   'Điều hướng': 'Navigation',
   'Không gian nghiên cứu': 'Research workspace',
   'Bàn tin tức': 'News desk',
+  'Thư viện tin': 'News library',
   'Dòng sự kiện': 'Timeline',
   'Bản đồ liên kết': 'Connection map',
   'Hệ sinh thái': 'Ecosystems',

@@ -16,7 +16,7 @@ body {
   margin: 0;
   background: var(--paper);
   color: var(--ink);
-  font-family: 'DM Sans', system-ui, sans-serif;
+  font-family: system-ui, sans-serif;
   font-size: 14px;
 }
 button,
@@ -67,14 +67,14 @@ a:hover {
 }
 .brand > div {
   font:
-    800 24px/1.1 Manrope,
+    800 24px/1.1 'Space Grotesk',
     system-ui;
   letter-spacing: -1px;
 }
 .brand > div > span {
   display: block;
   font:
-    600 9px/2.4 'DM Sans',
+    700 12px/2 system-ui,
     sans-serif;
   letter-spacing: 4.6px;
 }
@@ -85,19 +85,21 @@ a:hover {
   width: 39px;
   height: 43px;
   display: block;
-  font: bold 35px/42px Georgia;
+  font:
+    bold 36px/42px 'Space Grotesk',
+    sans-serif;
   text-align: center;
   position: relative;
 }
 .brand-icon > span {
   position: absolute;
-  font: 17px/1 system-ui;
+  font: 18px/1 system-ui;
   right: 5px;
   top: 5px;
   color: #d1e69b;
 }
 .workspace-label {
-  font-size: 9px;
+  font-size: 12px;
   letter-spacing: 1.6px;
   color: #a0a79f;
   margin: 48px 10px 16px;
@@ -114,12 +116,12 @@ nav {
   display: flex;
   align-items: center;
   gap: 11px;
-  color: #6e7b74;
+  color: #5a6660;
   border-radius: 7px;
-  font-size: 13px;
+  font-size: 14px;
 }
 .sidebar button > span {
-  font-size: 19px;
+  font-size: 20px;
   width: 22px;
   text-align: center;
 }
@@ -132,8 +134,9 @@ nav {
   font-weight: 700;
 }
 .sidebar i {
-  font-size: 10px;
+  font-size: 12px;
   background: #d6e4d1;
+  color: #34403a;
   padding: 3px 7px;
   border-radius: 4px;
   font-style: normal;
@@ -153,7 +156,7 @@ nav {
 }
 .profile-mini small {
   display: block;
-  font-size: 9px;
+  font-size: 12px;
   color: var(--muted);
   font-weight: 400;
   margin-top: 6px;
@@ -165,7 +168,7 @@ nav {
   background: #e7ebdf;
   display: grid;
   place-items: center;
-  font-size: 11px;
+  font-size: 12px;
 }
 .shell {
   margin-left: 236px;
@@ -178,7 +181,7 @@ nav {
   align-items: center;
   justify-content: space-between;
   padding: 0 40px;
-  font-size: 11px;
+  font-size: 12px;
 }
 .breadcrumb {
   color: var(--muted);
@@ -197,7 +200,7 @@ nav {
   border: 1px solid var(--border);
   padding: 5px 9px;
   border-radius: 5px;
-  font-size: 10px;
+  font-size: 12px;
 }
 .connection:before {
   content: '';
@@ -217,17 +220,17 @@ main {
 h1,
 h2,
 h3 {
-  font-family: Manrope, system-ui, sans-serif;
+  font-family: 'Space Grotesk', system-ui, sans-serif;
   letter-spacing: -0.7px;
 }
 h1 {
-  font-size: 31px;
+  font-size: 30px;
   line-height: 1.35;
   margin: 8px 0 10px;
   font-weight: 800;
 }
 h2 {
-  font-size: 19px;
+  font-size: 20px;
 }
 h3 {
   font-size: 16px;
@@ -236,7 +239,7 @@ h3 {
 }
 .eyebrow {
   color: var(--green);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 1.6px;
 }
@@ -251,7 +254,7 @@ h3 {
   font-size: 12px;
   color: var(--muted);
   margin: 0;
-  line-height: 1.8;
+  line-height: 1.6;
 }
 .head-actions {
   display: flex;
@@ -286,7 +289,7 @@ h3 {
 }
 .btn.small {
   padding: 7px 10px;
-  font-size: 11px;
+  font-size: 12px;
 }
 .stats {
   display: grid;
@@ -305,20 +308,22 @@ h3 {
   position: absolute;
   right: 19px;
   top: 18px;
-  color: #91a392;
-  font-size: 19px;
+  color: #6e816f;
+  font-size: 20px;
 }
 .stat-label {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted);
 }
 .stat strong {
   display: block;
-  font: 700 27px Manrope;
+  font:
+    700 30px 'Space Grotesk',
+    sans-serif;
   margin: 8px 0;
 }
 .stat small {
-  font-size: 10px;
+  font-size: 12px;
   color: var(--muted);
 }
 .stat small b {
@@ -348,7 +353,7 @@ h3 {
 }
 .panel-heading span {
   color: var(--muted);
-  font-size: 10px;
+  font-size: 12px;
 }
 .toolbar {
   display: flex;
@@ -367,7 +372,7 @@ h3 {
   background: transparent;
   padding: 8px 12px;
   border-radius: 5px;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted);
 }
 .tab.active {
@@ -385,7 +390,7 @@ h3 {
   background: #fff;
   border: 1px solid var(--border);
   border-radius: 5px;
-  font-size: 11px;
+  font-size: 12px;
 }
 .search span {
   position: absolute;
@@ -396,8 +401,8 @@ h3 {
 .feed-label {
   display: flex;
   justify-content: space-between;
-  color: #8b968e;
-  font-size: 10px;
+  color: #5d6a62;
+  font-size: 12px;
   letter-spacing: 0.6px;
   padding: 0 0 12px;
 }
@@ -420,22 +425,22 @@ h3 {
   display: flex;
   align-items: center;
   gap: 9px;
-  font-size: 10px;
+  font-size: 12px;
   color: var(--muted);
   padding-right: 25px;
 }
 .tag {
   background: #edf2e8;
-  color: #527753;
+  color: #436844;
   border-radius: 4px;
   padding: 4px 7px;
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 600;
   display: inline-block;
 }
 .tag.world {
   background: #eef0f7;
-  color: #7181aa;
+  color: #4d5d86;
 }
 .tag.demo,
 .tag.hypothesis {
@@ -465,8 +470,8 @@ h3 {
 }
 .news-card p {
   color: var(--muted);
-  font-size: 11px;
-  line-height: 1.8;
+  font-size: 12px;
+  line-height: 1.6;
   margin: 0 0 16px;
   max-inline-size: 68ch;
   overflow-wrap: anywhere;
@@ -492,8 +497,8 @@ h3 {
   flex-wrap: wrap;
 }
 .chip {
-  font-size: 9px;
-  color: #7a897f;
+  font-size: 12px;
+  color: #55625a;
   background: #f6f7f2;
   padding: 4px 7px;
   border-radius: 4px;
@@ -502,7 +507,7 @@ h3 {
   border: 0;
   background: none;
   color: var(--green);
-  font-size: 10px;
+  font-size: 12px;
   white-space: nowrap;
 }
 .bookmark {
@@ -511,8 +516,8 @@ h3 {
   top: 17px;
   background: none;
   border: 0;
-  font-size: 19px;
-  color: #bdc7bb;
+  font-size: 20px;
+  color: #7d8a7b;
 }
 .bookmark.saved {
   color: var(--green);
@@ -529,15 +534,15 @@ h3 {
   border-radius: 8px;
 }
 .focus-panel .eyebrow {
-  font-size: 9px;
+  font-size: 12px;
 }
 .focus-panel h3 {
   margin: 12px 0 8px;
   font-size: 18px;
 }
 .focus-panel p {
-  font-size: 11px;
-  line-height: 1.9;
+  font-size: 12px;
+  line-height: 1.6;
   color: #73826e;
 }
 .focus-decoration {
@@ -570,7 +575,7 @@ h3 {
   padding-bottom: 0;
 }
 .source-logo {
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
   background: #f0f2eb;
   border-radius: 5px;
@@ -579,12 +584,12 @@ h3 {
 }
 .source-row > div:nth-child(2) {
   flex: 1;
-  font-size: 11px;
+  font-size: 12px;
 }
 .source-row small {
   display: block;
   color: var(--muted);
-  font-size: 9px;
+  font-size: 12px;
   margin-top: 5px;
 }
 .dot {
@@ -597,8 +602,8 @@ h3 {
   background: #c5864a;
 }
 .rail-note {
-  font-size: 10px;
-  line-height: 1.8;
+  font-size: 12px;
+  line-height: 1.6;
   color: var(--muted);
 }
 footer {
@@ -608,7 +613,7 @@ footer {
   display: flex;
   gap: 20px;
   align-items: center;
-  font-size: 8px;
+  font-size: 12px;
   letter-spacing: 1px;
   color: #8d9a8e;
 }
@@ -620,7 +625,7 @@ footer span {
   border: 1px solid var(--border);
   padding: 4px 8px;
   border-radius: 4px;
-  font-size: 8px;
+  font-size: 12px;
   letter-spacing: 1px;
 }
 .empty {
@@ -630,7 +635,7 @@ footer span {
   text-align: center;
   background: #fff;
   color: var(--muted);
-  line-height: 1.9;
+  line-height: 1.6;
 }
 .empty h2 {
   color: var(--ink);
@@ -644,8 +649,8 @@ footer span {
   border-radius: 6px;
   padding: 11px 15px;
   color: #9b733e;
-  font-size: 11px;
-  line-height: 1.8;
+  font-size: 12px;
+  line-height: 1.6;
   margin-bottom: 18px;
 }
 .notice.info {
@@ -685,7 +690,7 @@ footer span {
   border: 2px solid var(--paper);
 }
 .timeline-date {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted);
   padding-top: 7px;
 }
@@ -741,7 +746,7 @@ footer span {
   gap: 18px;
   padding: 15px;
   border-top: 1px solid var(--border);
-  font-size: 10px;
+  font-size: 12px;
   color: var(--muted);
   flex-wrap: wrap;
 }
@@ -771,8 +776,8 @@ footer span {
   margin-bottom: 16px;
 }
 .field label {
-  font-size: 11px;
-  color: #708071;
+  font-size: 12px;
+  color: #596a5a;
 }
 .field input,
 .field textarea,
@@ -804,11 +809,11 @@ footer span {
 }
 .case-card p {
   font-size: 12px;
-  line-height: 1.8;
+  line-height: 1.6;
   color: var(--muted);
 }
 .case-number {
-  font: 500 11px monospace;
+  font: 500 12px monospace;
   color: var(--muted);
 }
 .case-detail {
@@ -816,7 +821,7 @@ footer span {
   margin: auto;
 }
 .case-detail li {
-  line-height: 1.9;
+  line-height: 1.6;
   margin: 8px 0;
   color: #53685c;
 }
@@ -848,7 +853,9 @@ footer span {
   border: 0;
   border-bottom: 1px solid var(--border);
   padding: 8px 0 20px;
-  font: 700 22px Manrope;
+  font:
+    700 24px 'Space Grotesk',
+    sans-serif;
   color: var(--ink);
 }
 .body-input {
@@ -858,30 +865,30 @@ footer span {
   resize: vertical;
   padding: 20px 0;
   font:
-    13px/1.9 'DM Sans',
+    14px/1.9 system-ui,
     system-ui;
   color: #425b4d;
 }
 .editor-status {
-  font-size: 10px;
+  font-size: 12px;
   color: var(--muted);
   display: flex;
   justify-content: space-between;
 }
 .review-box {
   font-size: 12px;
-  line-height: 1.9;
+  line-height: 1.6;
   color: #667b6c;
 }
 .review-box h3 {
-  font-size: 13px;
+  font-size: 14px;
 }
 .review-box ul {
   padding-left: 18px;
 }
 .article-preview {
   white-space: pre-wrap;
-  line-height: 1.9;
+  line-height: 1.6;
   font-size: 14px;
 }
 .setting-grid {
@@ -899,7 +906,7 @@ footer span {
 }
 .setting-row p {
   margin: 5px 0 0;
-  font-size: 10px;
+  font-size: 12px;
   color: var(--muted);
   word-break: break-word;
 }
@@ -910,17 +917,17 @@ footer span {
 }
 .status-list {
   font-size: 12px;
-  line-height: 2.3;
+  line-height: 1.6;
 }
 .status-list span {
   float: right;
   color: var(--muted);
 }
 .job-row {
-  font-size: 11px;
+  font-size: 12px;
   padding: 11px 0;
   border-bottom: 1px solid var(--border);
-  line-height: 1.8;
+  line-height: 1.6;
 }
 .job-row small {
   display: block;
@@ -954,8 +961,8 @@ dialog::backdrop {
   color: var(--muted);
 }
 .dialog-body {
-  line-height: 1.9;
-  font-size: 13px;
+  line-height: 1.6;
+  font-size: 14px;
 }
 .evidence {
   padding: 15px;
@@ -1017,7 +1024,7 @@ dialog::backdrop {
 }
 .portfolio-card p {
   font-size: 12px;
-  line-height: 1.8;
+  line-height: 1.6;
   color: var(--muted);
 }
 @media (min-width: 1500px) {
@@ -1059,7 +1066,7 @@ dialog::backdrop {
     padding: 16px;
   }
   .stat-label {
-    font-size: 10px;
+    font-size: 12px;
   }
   .graph-layout,
   .editor-layout {
@@ -1117,7 +1124,7 @@ dialog::backdrop {
   .sidebar button {
     white-space: nowrap;
     padding: 8px;
-    font-size: 11px;
+    font-size: 12px;
   }
   .sidebar button > span,
   .sidebar i {
@@ -1129,7 +1136,7 @@ dialog::backdrop {
   .topbar {
     height: 52px;
     padding: 0 18px;
-    font-size: 9px;
+    font-size: 12px;
   }
   .top-meta {
     gap: 8px;
@@ -1142,7 +1149,7 @@ dialog::backdrop {
     gap: 15px;
   }
   h1 {
-    font-size: 27px;
+    font-size: 30px;
   }
   .stats {
     gap: 8px;
@@ -1151,7 +1158,7 @@ dialog::backdrop {
     padding: 14px;
   }
   .stat strong {
-    font-size: 25px;
+    font-size: 24px;
   }
   .toolbar {
     gap: 8px;
@@ -1195,11 +1202,11 @@ dialog::backdrop {
     left: 59px;
   }
   .timeline-date {
-    font-size: 9px;
+    font-size: 12px;
   }
   footer {
     margin: 0 18px;
-    font-size: 7px;
+    font-size: 12px;
     gap: 8px;
   }
   footer > span:not(.local-pill) {
@@ -1225,7 +1232,7 @@ body {
     -apple-system,
     'Segoe UI',
     sans-serif;
-  font-size: 15px;
+  font-size: 16px;
 }
 h1,
 h2,
@@ -1246,7 +1253,7 @@ main {
 .topbar {
   height: 64px;
   padding: 0 32px;
-  font-size: 13px;
+  font-size: 14px;
 }
 .connection {
   font-size: 12px;
@@ -1260,7 +1267,7 @@ main {
 }
 .workspace-label {
   margin-top: 34px;
-  font-size: 10px;
+  font-size: 12px;
 }
 .sidebar button {
   font-size: 14px;
@@ -1273,13 +1280,13 @@ main {
   font-size: 14px;
 }
 .eyebrow {
-  font-size: 11px;
+  font-size: 12px;
 }
 h1 {
   font-size: 30px;
 }
 .btn {
-  font-size: 13px;
+  font-size: 14px;
   min-height: 40px;
   border-radius: 8px;
   font-weight: 600;
@@ -1305,7 +1312,7 @@ h1 {
   background: white;
   padding: 14px 18px;
   color: var(--muted);
-  font: 600 13px system-ui;
+  font: 600 14px system-ui;
   text-align: left;
 }
 .workflow-steps button.current {
@@ -1313,14 +1320,14 @@ h1 {
   color: var(--deep);
 }
 .workflow-steps span {
-  font-size: 11px;
+  font-size: 12px;
   background: #eef3ef;
   padding: 5px 7px;
   border-radius: 5px;
 }
 .workflow-steps b {
   margin-left: auto;
-  color: #889b90;
+  color: #5f7066;
 }
 .workflow-steps button:last-child b {
   display: none;
@@ -1344,10 +1351,10 @@ h1 {
   font-size: 12px;
 }
 .stat small {
-  font-size: 11px;
+  font-size: 12px;
 }
 .stat .icon {
-  font-size: 17px;
+  font-size: 18px;
 }
 .content-grid {
   grid-template-columns: minmax(0, 1fr) 255px;
@@ -1361,7 +1368,7 @@ h1 {
   margin-bottom: 10px;
 }
 .tab {
-  font-size: 13px;
+  font-size: 14px;
   min-height: 38px;
   font-weight: 600;
 }
@@ -1370,7 +1377,7 @@ h1 {
   min-width: 180px;
 }
 .search input {
-  font-size: 13px;
+  font-size: 14px;
   min-height: 40px;
 }
 .filter-options {
@@ -1391,7 +1398,7 @@ h1 {
   margin-left: auto;
 }
 .feed-label {
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0;
   align-items: center;
   gap: 10px;
@@ -1414,7 +1421,7 @@ h1 {
 }
 .news-card p {
   font-size: 14px;
-  line-height: 1.7;
+  line-height: 1.6;
   margin-bottom: 14px;
 }
 .news-meta {
@@ -1422,7 +1429,7 @@ h1 {
 }
 .tag,
 .chip {
-  font-size: 11px;
+  font-size: 12px;
 }
 .card-action {
   font-size: 12px;
@@ -1454,7 +1461,7 @@ h1 {
   font-size: 12px;
 }
 .source-row small {
-  font-size: 11px;
+  font-size: 12px;
 }
 .panel,
 .editor,
@@ -1462,7 +1469,7 @@ h1 {
   border-radius: 10px;
 }
 .field label {
-  font-size: 13px;
+  font-size: 14px;
 }
 .field input,
 .field textarea,
@@ -1470,7 +1477,7 @@ h1 {
   font-size: 14px;
 }
 .body-input {
-  font: 15px/1.9 system-ui;
+  font: 16px/1.9 system-ui;
   min-height: 600px;
 }
 .editor-status {
@@ -1519,7 +1526,7 @@ dialog {
   font-size: 14px;
 }
 .evidence p {
-  font-size: 13px;
+  font-size: 14px;
 }
 #toast {
   font-size: 14px;
@@ -1583,7 +1590,7 @@ dialog {
   }
   .topbar {
     padding: 0 14px;
-    font-size: 11px;
+    font-size: 12px;
     height: 50px;
   }
   .topbar .breadcrumb,
@@ -1592,7 +1599,7 @@ dialog {
   }
   .workflow-steps button {
     padding: 10px 6px;
-    font-size: 11px;
+    font-size: 12px;
     gap: 5px;
     justify-content: center;
   }
@@ -1601,7 +1608,7 @@ dialog {
   }
   .workflow-steps span {
     padding: 3px;
-    font-size: 10px;
+    font-size: 12px;
   }
   .stats {
     gap: 8px;
@@ -1617,7 +1624,7 @@ dialog {
     display: none;
   }
   .news-card h3 {
-    font-size: 17px;
+    font-size: 18px;
   }
   .news-card {
     padding: 16px;
@@ -1650,7 +1657,7 @@ dialog {
     width: 100%;
   }
   .page-head h1 {
-    font-size: 27px;
+    font-size: 30px;
   }
   .editor {
     padding: 18px;
@@ -1659,7 +1666,7 @@ dialog {
     font-size: 20px;
   }
   .body-input {
-    font-size: 15px;
+    font-size: 16px;
   }
   .graph-controls select {
     min-width: 0;
@@ -1695,7 +1702,7 @@ dialog {
   font-size: 12px;
   color: var(--muted);
   margin: 0 0 14px;
-  line-height: 1.7;
+  line-height: 1.6;
 }
 .news-search-panel form {
   display: flex;
@@ -1716,8 +1723,8 @@ dialog {
 }
 .search-result-note {
   margin-top: 14px;
-  font-size: 13px;
-  line-height: 1.8;
+  font-size: 14px;
+  line-height: 1.6;
   color: var(--green);
 }
 @media (max-width: 650px) {
@@ -1744,7 +1751,7 @@ dialog {
 .workspace-overview summary {
   cursor: pointer;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.6;
 }
 .workspace-overview[open] summary {
@@ -1802,7 +1809,7 @@ button[aria-pressed='true']#saved-filter {
     width: 100%;
   }
   .news-search-panel h2 {
-    font-size: 17px;
+    font-size: 18px;
   }
   .search-result-note {
     font-size: 12px;
@@ -1856,12 +1863,12 @@ button[aria-pressed='true']#saved-filter {
   margin-bottom: 18px;
 }
 .work-mode h2 {
-  font-size: 19px;
+  font-size: 20px;
   margin: 7px 0;
   line-height: 1.4;
 }
 .work-mode p {
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.6;
   color: var(--muted);
   margin: 0;
@@ -1921,7 +1928,7 @@ button[aria-pressed='true']#saved-filter {
   padding: 16px 18px;
   font-weight: 650;
   font-size: 14px;
-  line-height: 1.7;
+  line-height: 1.6;
 }
 .search-discovery > summary span {
   font-size: 12px;
@@ -1977,7 +1984,7 @@ button[aria-pressed='true']#saved-filter {
   overflow-wrap: anywhere;
 }
 .sidebar i {
-  font-size: 13px;
+  font-size: 14px;
 }
 .source-row > div:nth-child(2) {
   min-inline-size: 0;
@@ -1988,7 +1995,7 @@ button[aria-pressed='true']#saved-filter {
 .source-logo,
 .focus-panel p,
 .rail-note {
-  font-size: 13px;
+  font-size: 14px;
 }
 .focus-panel h2 {
   font-size: 18px;
@@ -2071,7 +2078,7 @@ ol.rail-note {
     gap: 8px;
   }
   .work-mode .eyebrow {
-    font-size: 10px;
+    font-size: 12px;
   }
   .work-mode p {
     display: none;
@@ -2084,7 +2091,7 @@ ol.rail-note {
     padding: 9px 12px;
   }
   .search-discovery > summary {
-    font-size: 13px;
+    font-size: 14px;
     padding: 12px;
   }
   .search-discovery > summary span {
@@ -2095,14 +2102,14 @@ ol.rail-note {
     margin-bottom: 16px;
   }
   .page-head p {
-    font-size: 13px;
+    font-size: 14px;
   }
   .editor-layout > .right-rail {
     position: static;
   }
   .editor-toolbar-hint {
-    font-size: 11px;
-    line-height: 1.7;
+    font-size: 12px;
+    line-height: 1.6;
   }
   .field input,
   .field textarea,
@@ -2171,7 +2178,7 @@ ol.rail-note {
   min-width: 0;
 }
 .graph-navigation {
-  line-height: 1.7;
+  line-height: 1.6;
 }
 .card-bottom {
   gap: 8px;
@@ -2232,14 +2239,14 @@ ol.rail-note {
   flex: 1 1 100%;
 }
 .language-tag {
-  font-size: 11px;
+  font-size: 12px;
   color: #32644c;
   background: #edf4eb;
   border-radius: 5px;
   padding: 3px 6px;
 }
 .translation-hint {
-  font-size: 13px;
+  font-size: 14px;
   color: #607367;
   margin: 12px 0;
 }
@@ -2271,7 +2278,7 @@ ol.rail-note {
   color: #36534a;
 }
 #translation-popover .selected-text {
-  font-size: 13px;
+  font-size: 14px;
   color: #63766b;
   border-left: 3px solid #cddcc6;
   padding-left: 10px;
@@ -2292,7 +2299,7 @@ ol.rail-note {
 #translation-popover small {
   display: block;
   color: #6a7c71;
-  font-size: 11px;
+  font-size: 12px;
 }
 .translation-result {
   font-size: 16px;
@@ -2327,12 +2334,12 @@ ol.rail-note {
   background: transparent;
   color: var(--ink);
   font: inherit;
-  font-size: 11px;
+  font-size: 12px;
   white-space: nowrap;
   cursor: pointer;
 }
 .theme-toggle > span:first-child {
-  font-size: 17px;
+  font-size: 18px;
 }
 @media (max-width: 650px) {
   .theme-toggle > span:last-child {
@@ -2342,4 +2349,14 @@ ol.rail-note {
     padding: 4px;
     min-width: 30px;
   }
+}
+/* Graph labels: SVG presentation attributes are overridden to stay on the type scale (min 12px). */
+.graph-svg text {
+  font-size: 12px;
+}
+.graph-svg text[font-size='17'] {
+  font-size: 18px;
+}
+.graph-svg text[font-size='13'] {
+  font-size: 14px;
 }

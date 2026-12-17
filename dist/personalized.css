@@ -73,7 +73,7 @@
   padding-block: 4px 20px;
   border-bottom: 1px solid var(--border);
   max-width: 75ch;
-  line-height: 1.7;
+  line-height: 1.6;
 }
 .news-get-started h2 {
   font-size: 20px;
@@ -88,7 +88,7 @@
 .news-help {
   color: var(--muted);
   font-size: 14px;
-  line-height: 1.7;
+  line-height: 1.6;
   max-width: 70ch;
 }
 .news-query-grid {
@@ -152,7 +152,7 @@
 }
 .news-inbox small {
   color: var(--muted);
-  font-size: 13px;
+  font-size: 14px;
 }
 .sidebar nav details {
   margin-top: 16px;

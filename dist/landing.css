@@ -2,7 +2,7 @@
   color-scheme: dark;
   --lime: #ccff00;
   --ink: #0a0a0a;
-  --surface: #0c0c0c;
+  --surface: hsl(84 8% 11%);
   --text: #ebebeb;
   --muted: #a0a19b;
   --line: rgba(255, 255, 255, 0.12);
@@ -16,7 +16,7 @@
 }
 body {
   margin: 0;
-  background: #000;
+  background: hsl(84 7% 9%);
   color: var(--text);
   padding: 22px;
 }
@@ -91,7 +91,7 @@ svg {
   display: flex;
   gap: 11px;
   align-items: center;
-  font-size: 23px;
+  font-size: 24px;
   line-height: 1.05;
   font-weight: 600;
   letter-spacing: -1px;
@@ -105,7 +105,7 @@ svg {
   border-radius: 13px;
   background: var(--lime);
   color: #000;
-  font-size: 35px;
+  font-size: 36px;
   font-weight: 700;
 }
 .logo-icon span {
@@ -117,9 +117,9 @@ svg {
 .logo-small {
   display: block;
   font:
-    9px 'JetBrains Mono',
+    12px 'JetBrains Mono',
     monospace;
-  letter-spacing: 5px;
+  letter-spacing: 4px;
   margin-top: 5px;
 }
 .navigation nav {
@@ -159,7 +159,7 @@ svg {
   font-family: 'JetBrains Mono', monospace;
 }
 .status {
-  font-size: 9px;
+  font-size: 12px;
   letter-spacing: 1px;
   white-space: nowrap;
   display: flex;
@@ -194,7 +194,7 @@ svg {
     box-shadow 0.2s;
 }
 .button span {
-  font-size: 21px;
+  font-size: 20px;
 }
 .button:hover {
   transform: translateY(-3px);
@@ -236,15 +236,15 @@ svg {
   mask-image: linear-gradient(90deg, transparent, #000 80%);
 }
 .eyebrow {
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 400;
   letter-spacing: 1.9px;
-  line-height: 1.8;
+  line-height: 1.6;
   color: #a9b09b;
 }
 .tiny-cross {
   color: var(--lime);
-  font-size: 15px;
+  font-size: 16px;
   margin-right: 8px;
 }
 .hero h1 {
@@ -265,7 +265,7 @@ svg {
 .title-dot {
   display: inline-block;
   color: var(--lime);
-  font-size: 43px;
+  font-size: 48px;
   vertical-align: top;
   margin-left: 9px;
   margin-top: 10px;
@@ -281,8 +281,8 @@ svg {
   font-weight: 400;
 }
 .hero-detail {
-  font-size: 13px;
-  line-height: 1.9;
+  font-size: 14px;
+  line-height: 1.6;
   color: #969990;
   max-width: 370px;
   margin-top: 15px;
@@ -307,10 +307,10 @@ svg {
   display: flex;
   gap: 14px;
   align-items: center;
-  font-size: 8px;
-  line-height: 1.9;
+  font-size: 12px;
+  line-height: 1.6;
   letter-spacing: 1px;
-  color: #73766b;
+  color: var(--muted);
   margin-top: 42px;
 }
 .hero-footnote b {
@@ -318,7 +318,7 @@ svg {
   color: #b1b4a8;
 }
 .mini-orbit {
-  font-size: 29px;
+  font-size: 30px;
   color: #c4c9b6;
 }
 .footnote-line {
@@ -466,7 +466,7 @@ svg {
 }
 .signal-card strong {
   display: block;
-  font-size: 15px;
+  font-size: 16px;
   margin: 4px 0 6px;
   font-weight: 500;
 }
@@ -579,10 +579,10 @@ svg {
 }
 .signal-strip > span {
   font:
-    8px/1.8 'JetBrains Mono',
+    12px/1.5 'JetBrains Mono',
     monospace;
   letter-spacing: 1px;
-  color: #767a6d;
+  color: var(--muted);
   flex-shrink: 0;
 }
 .signal-strip b {
@@ -596,14 +596,14 @@ svg {
   gap: 23px;
   flex: 1;
   color: #adb0a5;
-  font-size: 17px;
+  font-size: 18px;
   font-weight: 500;
   letter-spacing: -0.4px;
 }
 .signal-strip i {
   font-style: normal;
   color: #586046;
-  font-size: 15px;
+  font-size: 16px;
 }
 .section-pad {
   padding: 85px 4.5%;
@@ -616,7 +616,7 @@ svg {
   margin-bottom: 37px;
 }
 .section-heading h2 {
-  font-size: 43px;
+  font-size: 48px;
   line-height: 1.12;
   letter-spacing: -2px;
   margin-top: 17px;
@@ -627,7 +627,7 @@ svg {
 .section-heading > p {
   color: #8b9081;
   font-size: 12px;
-  line-height: 1.9;
+  line-height: 1.6;
   margin-bottom: 4px;
 }
 .bento {
@@ -654,7 +654,7 @@ svg {
   gap: 10px;
 }
 .tile-number {
-  font-size: 8px;
+  font-size: 12px;
   letter-spacing: 1px;
   color: #a4ad94;
 }
@@ -670,14 +670,14 @@ svg {
   color: #c3cbb3;
 }
 .bento h3 {
-  font-size: 25px;
+  font-size: 24px;
   line-height: 1.18;
   letter-spacing: -1px;
   margin-top: 20px;
 }
 .bento p {
   font-size: 12px;
-  line-height: 1.9;
+  line-height: 1.6;
   color: #939b86;
   margin-top: 14px;
 }
@@ -689,7 +689,7 @@ svg {
   background: radial-gradient(ellipse at 15% 100%, #8da52414, transparent 70%), #ffffff05;
 }
 .bento-news h3 {
-  font-size: 32px;
+  font-size: 30px;
   margin-top: 23px;
 }
 .bento-news > p {
@@ -751,11 +751,11 @@ svg {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--lime);
 }
 .tile-link > span {
-  font-size: 19px;
+  font-size: 20px;
 }
 .bento-ecosystem {
   grid-column: span 1;
@@ -825,7 +825,7 @@ svg {
   padding: 0 30px;
 }
 .write-art > span:first-child {
-  font-size: 35px;
+  font-size: 36px;
   line-height: 0.9;
   font-weight: 700;
   letter-spacing: -2px;
@@ -848,10 +848,10 @@ svg {
   position: relative;
 }
 .method .eyebrow {
-  color: #69705f;
+  color: #4f5745;
 }
 .method h2 {
-  font-size: 66px;
+  font-size: 72px;
   letter-spacing: -3.5px;
   line-height: 1.04;
   margin: 24px 0;
@@ -860,9 +860,9 @@ svg {
   color: #7b8469;
 }
 .method-intro > p {
-  color: #656d5c;
+  color: #454c3c;
   font-size: 14px;
-  line-height: 1.8;
+  line-height: 1.6;
 }
 .dark-link {
   color: #222b18;
@@ -884,7 +884,7 @@ svg {
 }
 .method-steps article > span {
   font:
-    11px 'JetBrains Mono',
+    12px 'JetBrains Mono',
     monospace;
   border: 1px solid #b3bba8;
   border-radius: 50%;
@@ -900,20 +900,20 @@ svg {
   margin: 3px 0 10px;
 }
 .method-steps p {
-  color: #626b58;
+  color: #454c3c;
   font-size: 12px;
-  line-height: 1.95;
+  line-height: 1.6;
 }
 .method-note {
-  font-size: 11px;
-  color: #6f7865;
+  font-size: 12px;
+  color: #454c3c;
   display: flex;
   gap: 15px;
   margin-top: 25px;
-  line-height: 1.7;
+  line-height: 1.6;
 }
 .method-note > span {
-  font-size: 25px;
+  font-size: 24px;
   line-height: 1;
 }
 .closing {
@@ -926,7 +926,7 @@ svg {
   background: radial-gradient(ellipse at 50% 120%, #ccff0012, transparent 65%);
 }
 .closing h2 {
-  font-size: 61px;
+  font-size: 60px;
   letter-spacing: -3px;
   line-height: 1.12;
   margin: 22px 0 30px;
@@ -937,7 +937,7 @@ svg {
 .closing-cta {
   padding: 21px 30px;
   gap: 45px;
-  font-size: 15px;
+  font-size: 16px;
 }
 .watermark {
   font-size: clamp(80px, 15vw, 220px);
@@ -960,25 +960,25 @@ svg {
   gap: 30px;
   border-top: 1px solid var(--line);
   padding: 33px 4.5%;
-  background: #090a08;
+  background: hsl(84 8% 7%);
 }
 .landing-footer > p {
-  font-size: 11px;
-  line-height: 1.8;
+  font-size: 12px;
+  line-height: 1.6;
   color: #858e78;
 }
 .landing-footer > div {
-  font-size: 8px;
+  font-size: 12px;
   letter-spacing: 0.6px;
   display: flex;
   flex-direction: column;
   gap: 12px;
   align-items: end;
-  color: #59644c;
+  color: #858e78;
 }
 .landing-footer > div > a {
   font-family: 'Space Grotesk', sans-serif;
-  font-size: 11px;
+  font-size: 12px;
   color: #b2bda2;
 }
 .landing-footer .logo {
@@ -987,7 +987,7 @@ svg {
 .landing-footer .logo-icon {
   width: 35px;
   height: 35px;
-  font-size: 29px;
+  font-size: 30px;
 }
 .landing-shell:after {
   content: '';
@@ -1032,7 +1032,7 @@ svg {
     font-size: 24px;
   }
   .hero-detail {
-    font-size: 15px;
+    font-size: 16px;
     max-width: 420px;
   }
   .hero-visual .signal-card {
@@ -1113,10 +1113,10 @@ svg {
     gap: 45px;
   }
   .method h2 {
-    font-size: 59px;
+    font-size: 60px;
   }
   .section-heading h2 {
-    font-size: 38px;
+    font-size: 36px;
   }
 }
 @media (max-width: 850px) {
@@ -1200,7 +1200,7 @@ svg {
     border-radius: 35px 35px 0 0;
   }
   .method h2 {
-    font-size: 65px;
+    font-size: 60px;
   }
   .method-intro > p br {
     display: none;
@@ -1209,7 +1209,7 @@ svg {
     padding: 23px 0;
   }
   .closing h2 {
-    font-size: 50px;
+    font-size: 48px;
   }
   .closing {
     padding-bottom: 90px;
@@ -1229,7 +1229,7 @@ svg {
     padding: 0 15px;
   }
   .write-asterisk {
-    font-size: 70px;
+    font-size: 72px;
   }
   .write-art > span:first-child {
     font-size: 30px;
@@ -1252,22 +1252,22 @@ svg {
   .logo-icon {
     width: 37px;
     height: 37px;
-    font-size: 31px;
+    font-size: 30px;
   }
   .logo-small {
-    font-size: 7px;
+    font-size: 12px;
     letter-spacing: 4px;
   }
   .compact {
-    font-size: 10px;
+    font-size: 12px;
     padding: 10px 13px;
     gap: 9px;
   }
   .compact span {
-    font-size: 17px;
+    font-size: 18px;
   }
   .navigation nav {
-    font-size: 10px;
+    font-size: 12px;
     padding: 12px 10px;
     gap: 22px;
   }
@@ -1277,15 +1277,15 @@ svg {
     min-height: 0;
   }
   .hero .eyebrow {
-    font-size: 7px;
+    font-size: 12px;
     letter-spacing: 1px;
   }
   .hero h1 {
-    font-size: 78px;
+    font-size: 72px;
     margin-top: 25px;
   }
   .title-dot {
-    font-size: 25px;
+    font-size: 24px;
     margin-left: 3px;
   }
   .hero-description {
@@ -1302,7 +1302,7 @@ svg {
     font-size: 12px;
   }
   .hero-footnote {
-    font-size: 6px;
+    font-size: 12px;
     gap: 10px;
     letter-spacing: 0.6px;
   }
@@ -1342,7 +1342,7 @@ svg {
     gap: 8px;
   }
   .signal-card strong {
-    font-size: 11px;
+    font-size: 12px;
     margin: 3px 0;
   }
   .floating-card .eyebrow {
@@ -1393,17 +1393,17 @@ svg {
   }
   .signal-strip > div {
     gap: 14px;
-    font-size: 13px;
+    font-size: 14px;
   }
   .signal-strip > div i {
-    font-size: 10px;
+    font-size: 12px;
   }
   .section-heading h2 {
-    font-size: 32px;
+    font-size: 30px;
     letter-spacing: -1.4px;
   }
   .section-heading > p {
-    font-size: 11px;
+    font-size: 12px;
   }
   .bento {
     grid-template-columns: 1fr;
@@ -1419,10 +1419,10 @@ svg {
     border-radius: 27px;
   }
   .bento-news h3 {
-    font-size: 27px;
+    font-size: 30px;
   }
   .bento h3 {
-    font-size: 25px;
+    font-size: 24px;
   }
   .preview-footer {
     font-size: 5px;
@@ -1459,10 +1459,10 @@ svg {
     grid-row: 2;
   }
   .bento-practice h3 {
-    font-size: 25px;
+    font-size: 24px;
   }
   .bento-practice p {
-    font-size: 11px;
+    font-size: 12px;
   }
   .bento-practice .tile-link {
     grid-column: span 2;
@@ -1472,7 +1472,7 @@ svg {
     min-height: 240px;
   }
   .bento-write h3 {
-    font-size: 25px;
+    font-size: 24px;
   }
   .bento-write > div:first-child {
     position: relative;
@@ -1485,7 +1485,7 @@ svg {
     opacity: 0.13;
   }
   .write-art > span:first-child {
-    font-size: 54px;
+    font-size: 60px;
   }
   .write-asterisk {
     font-size: 100px;
@@ -1499,7 +1499,7 @@ svg {
     top: 17px;
   }
   .method h2 {
-    font-size: 58px;
+    font-size: 60px;
   }
   .method-steps article {
     gap: 15px;
@@ -1508,17 +1508,17 @@ svg {
     font-size: 18px;
   }
   .method-steps p {
-    font-size: 11px;
+    font-size: 12px;
   }
   .method-note {
-    font-size: 10px;
+    font-size: 12px;
   }
   .closing h2 {
-    font-size: 37px;
+    font-size: 36px;
     letter-spacing: -1.8px;
   }
   .closing .eyebrow {
-    font-size: 7px;
+    font-size: 12px;
     letter-spacing: 1px;
   }
   .closing-cta {
@@ -1528,7 +1528,7 @@ svg {
     font-size: 18px;
   }
   .landing-footer > p {
-    font-size: 9px;
+    font-size: 12px;
   }
   .landing-footer {
     gap: 24px 15px;
@@ -1555,7 +1555,7 @@ svg {
 @media (max-width: 480px) {
   .navigation .compact {
     padding: 11px 13px;
-    font-size: 9px;
+    font-size: 12px;
     gap: 8px;
   }
   .navigation {
@@ -1567,6 +1567,107 @@ svg {
   .navigation .logo-icon {
     width: 34px;
     height: 34px;
-    font-size: 29px;
+    font-size: 30px;
+  }
+}
+
+/* --- Design-rule pass: benefit headline, one solid CTA per view, proof. --- */
+.hero h1 {
+  font-size: clamp(36px, 5.2vw, 72px);
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  max-width: 13ch;
+}
+.hero h1 em {
+  padding-right: 0;
+}
+.eyebrow,
+.section-heading .eyebrow {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+/* Secondary action: outline, not a second solid button. */
+.button.ghost {
+  background: transparent;
+  color: var(--text);
+  border: 1px solid hsl(0 0% 100% / 0.6);
+  padding: 12px 20px;
+  min-height: 44px;
+}
+.button.ghost:hover {
+  background: hsl(0 0% 100% / 0.06);
+}
+.proof-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 48px;
+}
+.proof-card {
+  padding: 32px;
+  border-radius: 16px;
+  display: grid;
+  gap: 8px;
+  align-content: start;
+}
+.proof-card strong {
+  font-size: 30px;
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--text);
+}
+.proof-card span {
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.proof-card p {
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--muted);
+  max-width: 45ch;
+}
+.proof-link {
+  display: inline-flex;
+  margin-top: 32px;
+  min-height: 44px;
+  align-items: center;
+}
+@media (max-width: 900px) {
+  .proof-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 650px) {
+  .button.lime {
+    width: 100%;
+  }
+  .proof-card {
+    padding: 24px;
+  }
+}
+
+/* Touch and mouse targets: at least 32px on desktop, 44px on touch screens. */
+.navigation nav a,
+.text-link,
+.landing-footer > div > a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+}
+@media (max-width: 760px), (pointer: coarse) {
+  .navigation nav a,
+  .text-link,
+  .landing-footer > div > a {
+    min-height: 44px;
+  }
+}
+@media (max-width: 760px), (pointer: coarse) {
+  .logo {
+    min-height: 44px;
   }
 }

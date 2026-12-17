@@ -11,7 +11,7 @@
     stylesheet.disabled = theme === 'classic';
     document.documentElement.dataset.theme = theme;
     document.querySelector('meta[name="theme-color"]').content =
-      theme === 'obsidian' ? '#0a0a0a' : '#f3f6f4';
+      theme === 'obsidian' ? '#181a17' : '#f3f6f4';
     const label = theme === 'obsidian' ? 'Giao diện sáng' : 'Obsidian & Lime';
     button.lastElementChild.textContent = label;
     button.setAttribute('aria-label', `Dùng ${label}`);
